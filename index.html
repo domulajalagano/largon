@@ -60,7 +60,7 @@ button:hover { background: var(--bright); }
       <div class="media" id="m-box"></div>
       <div class="row"><input type="text" id="a-in" placeholder="ВВЕДИТЕ РАСШИФРОВКУ..."><button id="a-btn">ОТПРАВИТЬ</button></div>
       <div class="err" id="a-err"></div>
-      <div class="hints"><div style="color:#777;">ПОДСКАЗКИ (<span id="h-cd">...</span>):</div><div id="h-list"></div></div>
+      <div class="hints"><div style="color:#777;">СИСТЕМНЫЕ ПОДСКАЗКИ (<span id="h-cd">ожидание</span>):</div><div id="h-list"></div></div>
     </div>
     <div id="f-scr" style="display:none;padding:20px 0;">
       <h1 style="color:var(--red);">СЕРВЕР ОТКЛЮЧЕН</h1>
@@ -148,40 +148,38 @@ async function sync() {
       if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
       st = { ...st, ...d };
       if (!st.started) {
-        st.started = true; st.levelStartTime = Date.now();
-        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: st.levelStartTime }) });
+        const now = Date.now();
+        st.started = true; st.levelStartTime = now;
+        const l0 = levels[st.currentLevel || 0];
+        const initHints = new Array();
+        if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintSec || 86400)*1000, isSys: true });
+        st.adminHints = initHints;
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: now, adminHints: initHints }) });
       }
     } else {
-      st.started = true; st.levelStartTime = Date.now();
+      const now = Date.now();
+      st.started = true; st.levelStartTime = now;
+      st.adminHints = new Array({ level: 0, text: levels[0].hint, showAt: now + levels[0].hintSec*1000, isSys: true });
       await req(DB + "/gameState.json", { method: 'PUT', body: JSON.stringify(st) });
     }
     const localOk = sessionStorage.getItem('l_auth') === '1' && sessionStorage.getItem('l_rst') === String(st.resetCount || 0);
     const expOk = st.expertsAllowed !== false || !st.primaryAgent || st.primaryAgent === myId;
     if (localOk && !expOk) {
-      auth = false;
-      sessionStorage.removeItem('l_auth');
+      auth = false; sessionStorage.removeItem('l_auth');
       document.getElementById('p-err').innerText = "ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН. АКТИВЕН ОДИНОЧНЫЙ РЕЖИМ.";
-    } else {
-      auth = localOk;
-    }
+    } else { auth = localOk; }
     render();
   } catch(e){}
 }
 function render() {
   if (st.isDead) {
-    stopMorse();
-    document.body.style.background = "#020000";
+    stopMorse(); document.body.style.background = "#020000";
     document.body.innerHTML = '<div style="color:#ff2a2a;padding:40px;"><h1>FATAL ERROR 0x000000F4</h1><p>SYSTEM DESTROYED.</p></div>';
     return;
   }
   const badge = document.getElementById('exp-badge');
-  if (st.expertsAllowed !== false) {
-    badge.className = 'exp-badge';
-    badge.innerText = 'ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП';
-  } else {
-    badge.className = 'exp-badge locked';
-    badge.innerText = 'ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН // ОДИНОЧНЫЙ ПРОТОКОЛ';
-  }
+  if (st.expertsAllowed !== false) { badge.className = 'exp-badge'; badge.innerText = 'ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП'; }
+  else { badge.className = 'exp-badge locked'; badge.innerText = 'ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН // ОДИНОЧНЫЙ ПРОТОКОЛ'; }
 
   document.getElementById('login-scr').style.display = auth ? 'none' : 'block';
   document.getElementById('game-wrap').style.display = auth ? 'block' : 'none';
@@ -194,14 +192,12 @@ function render() {
   if (frozen) { stopMorse(); lastLvl = st.currentLevel; return; }
 
   if (lastLvl !== st.currentLevel) {
-    stopMorse();
-    lastLvl = st.currentLevel;
+    stopMorse(); lastLvl = st.currentLevel;
     const l = levels[st.currentLevel];
     document.getElementById('l-num').innerText = st.currentLevel + 1;
     document.getElementById('t-title').innerText = l.title;
     document.getElementById('t-desc').innerText = l.desc;
-    document.getElementById('a-err').innerText = '';
-    document.getElementById('a-in').value = '';
+    document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = '';
     document.getElementById('box').className = l.broken ? 'box broken' : 'box';
     const mb = document.getElementById('m-box'); mb.innerHTML = '';
     (l.media || new Array()).forEach(m => {
@@ -214,9 +210,15 @@ function render() {
       if (m.type === 'file') mb.innerHTML += '<a class="file-btn" href="' + m.url + '" download>📎 ' + m.name + '</a>';
     });
   }
-  const l = levels[st.currentLevel], el = st.started ? Math.floor((Date.now() - st.levelStartTime)/1000) : 0;
-  let h = el >= l.hintSec ? '<div class="hint">⚡ [СИСТЕМА]: ' + l.hint + '</div>' : '';
-  if (Array.isArray(st.adminHints)) st.adminHints.forEach(x => { if (x.level === st.currentLevel && (!x.showAt || Date.now() >= x.showAt)) h += '<div class="hint">👁 [ОПЕРАТОР]: ' + x.text + '</div>'; });
+  let h = '';
+  if (Array.isArray(st.adminHints)) {
+    st.adminHints.forEach(x => {
+      if (x.level === st.currentLevel && (!x.showAt || Date.now() >= x.showAt)) {
+        const tag = x.isSys ? '⚡ [СИСТЕМА]: ' : '👁 [ОПЕРАТОР]: ';
+        h += '<div class="hint">' + tag + x.text + '</div>';
+      }
+    });
+  }
   document.getElementById('h-list').innerHTML = h;
 }
 document.getElementById('p-btn').onclick = async () => {
@@ -230,8 +232,7 @@ document.getElementById('p-btn').onclick = async () => {
       await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ primaryAgent: myId }) });
     }
     sessionStorage.setItem('l_auth', '1'); sessionStorage.setItem('l_rst', String(st.resetCount || 0));
-    document.getElementById('p-err').innerText = '';
-    auth = true; lastLvl = -1; render();
+    document.getElementById('p-err').innerText = ''; auth = true; lastLvl = -1; render();
   } else document.getElementById('p-err').innerText = "НЕВЕРНЫЙ КОД.";
 };
 document.getElementById('a-btn').onclick = async () => {
@@ -247,13 +248,16 @@ document.getElementById('a-btn').onclick = async () => {
       } else {
         const nextIdx = st.currentLevel + 1;
         const f = l.pauseHrs > 0 ? Date.now() + l.pauseHrs*3600000 : 0;
+        const startNext = f || Date.now();
+
         const nextExp = levels[nextIdx].experts !== undefined ? levels[nextIdx].experts : true;
+        const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
+        if (levels[nextIdx].hint) hints.push({ level: nextIdx, text: levels[nextIdx].hint, showAt: startNext + (levels[nextIdx].hintSec || 3600)*1000, isSys: true });
         lastLvl = nextIdx;
-        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: nextIdx, freezeUntil: f, levelStartTime: f || Date.now(), expertsAllowed: nextExp }) });
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: nextIdx, freezeUntil: f, levelStartTime: startNext, expertsAllowed: nextExp, adminHints: hints }) });
       }
       sync();
     });
-
   } else document.getElementById('a-err').innerText = "ОШИБКА: НЕВЕРНЫЙ ОТВЕТ.";
 };
 setInterval(() => {
@@ -261,11 +265,13 @@ setInterval(() => {
   if (st.freezeUntil > Date.now()) { document.getElementById('f-cd').innerText = fmt((st.freezeUntil - Date.now())/1000); return; }
   const l = levels[st.currentLevel], el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000)) : 0;
   document.getElementById('l-time').innerText = fmt(Math.max(0, (l.limitHrs * 3600) - el));
-  const rem = l.hintSec - el;
-  document.getElementById('h-cd').innerText = rem > 0 ? "через " + fmt(rem) : "активна";
+  let nextH = null;
+  if (Array.isArray(st.adminHints)) {
+    st.adminHints.forEach(x => { if (x.level === st.currentLevel && x.showAt > Date.now() && (!nextH || x.showAt < nextH)) nextH = x.showAt; });
+  }
+  document.getElementById('h-cd').innerText = nextH ? "через " + fmt((nextH - Date.now())/1000) : "по протоколу";
 }, 1000);
 setInterval(sync, 2000); sync();
 </script>
 </body>
 </html>
-
