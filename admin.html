@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LARGON // ПУЛЬТ ОПЕРАТОРА</title>
+<style>
+body { background: #080808; color: #e0d8c8; font-family: monospace; padding: 20px; max-width: 800px; margin: 0 auto; }
+h1, h2 { color: #ffe699; border-bottom: 1px solid #6e5525; padding-bottom: 8px; margin-bottom: 15px; }
+.card { background: #111; border: 1px solid #333; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 15px; }
+.row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+button { background: #c5a059; color: #000; border: none; padding: 10px 15px; font-weight: bold; cursor: pointer; font-family: monospace; }
+button:hover { background: #ffe699; }
+button.danger { background: #ff2a2a; color: #fff; }
+button.revive { background: #2e7d32; color: #fff; }
+input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10px; font-family: monospace; }
+.log-item { padding: 6px; border-bottom: 1px solid #222; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+.ok { color: #4caf50; }
+.fail { color: #ff5252; }
+</style>
+</head>
+<body>
+
+<div id="auth-box" class="card" style="text-align: center; margin-top: 50px;">
+  <h2>ВХОД В ПУЛЬТ ОПЕРАТОРА</h2>
+  <input type="password" id="adm-pass" placeholder="Пароль админа (ADMIN99)">
+  <button id="adm-login-btn">ВОЙТИ</button>
+</div>
+
+<div id="panel" style="display: none;">
+  <h1>LARGON // КОНТРОЛЬ КВЕСТА</h1>
+
+  <div class="card">
+    <h2>ТЕКУЩИЙ СТАТУС ИГРОКОВ</h2>
+    <p>Текущий уровень: <strong id="st-lvl" style="color:#ffe699; font-size:1.2rem;">-</strong> / 10</p>
+    <p>Потрачено времени: <strong id="st-spent">-</strong></p>
+    <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
+    <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
+    <p>Пароль входа на сайт: <strong id="st-pass">LARGON</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>ТАЙМЕР ОТКЛЮЧЕНИЯ СЕРВЕРА (ПАУЗА)</h2>
+    <div class="row">
+      <input type="number" id="custom-hours" placeholder="Часов (напр. 48)" style="width: 180px;" step="0.1">
+      <button id="btn-hours">⏸ ВЫКЛЮЧИТЬ НА ЭТО ВРЕМЯ</button>
+    </div>
+    <div class="row">
+      <input type="datetime-local" id="exact-date" style="color-scheme: dark;">
+      <button id="btn-date">📅 ВКЛЮЧИТЬ В ЭТУ ДАТУ И ЧАС</button>
+    </div>
+    <div class="row">
+      <button id="btn-unfreeze" style="background:#4caf50; color:#fff;">▶ ВКЛЮЧИТЬ СЕРВЕР ПРЯМО СЕЙЧАС</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ОТПРАВИТЬ ИЛИ ЗАПЛАНИРОВАТЬ ПОДСКАЗКУ</h2>
+    <div class="row">
+      <input type="text" id="hint-text" placeholder="Текст подсказки..." style="flex:1; min-width: 220px;">
+    </div>
+    <div class="row">
+      <input type="number" id="hint-mins" placeholder="Через мин (0 = сразу)" style="width: 190px;">
+      <span style="color:#777;">ИЛИ</span>
+      <input type="datetime-local" id="hint-date" style="color-scheme: dark;">
+      <button id="btn-hint">ОТПРАВИТЬ / ЗАПЛАНИРОВАТЬ</button>
+    </div>
+    <div id="hints-queue" style="margin-top: 10px; border-top: 1px solid #222; padding-top: 8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>УПРАВЛЕНИЕ ИГРОЙ</h2>
+    <div class="grid">
+      <button id="btn-skip">⏭ ПРОПУСТИТЬ УРОВЕНЬ</button>
+      <button id="btn-pass">🔑 СМЕНИТЬ ПАРОЛЬ ВХОДА</button>
+      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (СБОЙ)</button>
+      <button class="revive" id="btn-revive">⚡ ОЖИВИТЬ НА 10 УРОВЕНЬ</button>
+      <button class="danger" id="btn-reset">🔄 СБРОСИТЬ ВСЁ НА 1 УРОВЕНЬ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ЖИВАЯ ЛЕНТА ОТВЕТОВ ИГРОКОВ</h2>
+    <div id="logs-list" style="max-height: 300px; overflow-y: auto;">Загрузка...</div>
+  </div>
+</div>
+
+<script>
+const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
+const levelLimits = new Array(72, 48, 48, 48, 48, 48, 48, 48, 24, 24);
+let st = {};
+
+function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+function login() {
+  if (document.getElementById('adm-pass').value === "ADMIN99") {
+    document.getElementById('auth-box').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    setInterval(load, 2000); load();
+  } else alert("Неверный пароль");
+}
+document.getElementById('adm-login-btn').onclick = login;
+document.getElementById('adm-pass').onkeypress = e => { if (e.key === 'Enter') login(); };
+
+async function load() {
+  try {
+    const r = await req(DB + "/.json"), d = await r.json();
+    if (!d) return;
+    if (d.gameState) {
+      st = d.gameState;
+      document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ СЛОМАН" : (st.currentLevel + 1);
+      document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
+      const el = Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000));
+      const left = Math.max(0, ((levelLimits[st.currentLevel] || 48) * 3600) - el);
+      document.getElementById('st-spent').innerText = fmt(el);
+      document.getElementById('st-left').innerText = fmt(left);
+      document.getElementById('st-freeze').innerHTML = st.freezeUntil > Date.now() ? '<span style="color:#ff2a2a;">ОТКЛЮЧЕН до ' + new Date(st.freezeUntil).toLocaleString('ru-RU') + '</span>' : '<span style="color:#4caf50;">РАБОТАЕТ</span>';
+
+      const q = document.getElementById('hints-queue');
+      if (Array.isArray(st.adminHints) && st.adminHints.length > 0) {
+        q.innerHTML = st.adminHints.map((h, i) => {
+          const timeLbl = (!h.showAt || Date.now() >= h.showAt) ? '<span class="ok">[АКТИВНА]</span>' : '<span style="color:#ffe699;">[В ' + new Date(h.showAt).toLocaleString('ru-RU') + ']</span>';
+          return '<div class="log-item"><span>Ур.' + (h.level+1) + ' ' + timeLbl + ': ' + h.text + '</span><button class="danger" style="padding:3px 8px;" onclick="delHint(' + i + ')">X</button></div>';
+        }).join('');
+      } else q.innerHTML = '<span style="color:#666;font-size:0.85rem;">Нет добавленных подсказок</span>';
+    }
+    const logs = document.getElementById('logs-list');
+    logs.innerHTML = d.logs ? Object.values(d.logs).reverse().map(l => '<div class="log-item ' + (l.correct ? 'ok' : 'fail') + '"><span>[' + l.time + '] Ур.' + l.level + ' -> <strong>"' + l.text + '"</strong> (' + (l.correct ? 'ВЕРНО' : 'ОШИБКА') + ')</span></div>').join('') : "Пока нет попыток ввода.";
+  } catch (e) {}
+}
+
+async function delHint(idx) {
+  const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
+  hints.splice(idx, 1);
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
+  load();
+}
+
+async function setFreeze(until) {
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now() }) });
+  load();
+}
+
+document.getElementById('btn-hours').onclick = () => { const h = parseFloat(document.getElementById('custom-hours').value); if (h > 0) setFreeze(Date.now() + h * 3600000); };
+document.getElementById('btn-date').onclick = () => { const v = document.getElementById('exact-date').value; if (v && new Date(v).getTime() > Date.now()) setFreeze(new Date(v).getTime()); };
+document.getElementById('btn-unfreeze').onclick = () => setFreeze(0);
+
+document.getElementById('btn-hint').onclick = async () => {
+  const txt = document.getElementById('hint-text').value.trim(); if (!txt) return;
+  const mins = parseFloat(document.getElementById('hint-mins').value);
+  const dtVal = document.getElementById('hint-date').value;
+  let showAt = 0;
+  if (dtVal) showAt = new Date(dtVal).getTime();
+  else if (mins > 0) showAt = Date.now() + mins * 60000;
+
+  const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
+  hints.push({ level: st.currentLevel || 0, text: txt, showAt: showAt });
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
+  document.getElementById('hint-text').value = ''; document.getElementById('hint-mins').value = ''; document.getElementById('hint-date').value = '';
+  load();
+};
+
+document.getElementById('btn-skip').onclick = async () => {
+  if (!confirm("Перевести на следующий уровень?")) return;
+  const next = (st.currentLevel || 0) + 1;
+  if (next >= 10) return document.getElementById('btn-kill').onclick();
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: next, levelStartTime: Date.now(), freezeUntil: 0 }) });
+  load();
+};
+
+document.getElementById('btn-pass').onclick = async () => {
+  const p = prompt("Новый пароль входа:", st.entryPassword || "LARGON");
+  if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); }
+};
+
+document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) }); load(); } };
+document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0 }) }); load(); } };
+document.getElementById('btn-reset').onclick = async () => {
+  if (!confirm("Сбросить всё на 1 уровень?")) return;
+
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", adminHints: new Array() } }) });
+  load();
+};
+</script>
+</body>
+</html>

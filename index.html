@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LARGON</title>
+<style>
+:root { --bg: #050505; --card: #0d0d0d; --gold: #c5a059; --bright: #ffe699; --dark: #6e5525; --red: #ff2a2a; --txt: #e0d8c8; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+body { background: var(--bg); color: var(--txt); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+body::after { content: ""; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px); pointer-events: none; z-index: 999; }
+.box { width: 92%; max-width: 650px; background: var(--card); border: 1px solid var(--dark); box-shadow: 0 0 25px rgba(197,160,89,0.15); padding: 30px; border-radius: 4px; text-align: center; position: relative; z-index: 10; }
+.logo img { max-width: 140px; margin-bottom: 20px; filter: drop-shadow(0 0 12px rgba(255,230,153,0.35)); }
+.bar { display: flex; justify-content: space-between; border-bottom: 1px solid var(--dark); padding-bottom: 10px; margin-bottom: 25px; font-size: 0.85rem; color: var(--gold); }
+h1 { font-size: 1.35rem; color: var(--bright); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+.desc { font-size: 1rem; line-height: 1.6; margin-bottom: 25px; white-space: pre-line; color: var(--gold); letter-spacing: 1px; }
+.media { margin-bottom: 22px; display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
+.media video, .media audio { width: 100%; border: 1px solid var(--dark); }
+.file-btn { padding: 10px 18px; border: 1px dashed var(--gold); color: var(--bright); text-decoration: none; font-size: 0.9rem; }
+.morse-box { width: 100%; background: #070707; border: 1px solid var(--gold); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 15px rgba(197,160,89,0.08); }
+.morse-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.morse-lamp { width: 14px; height: 14px; border-radius: 50%; background: #2a2110; border: 1px solid var(--dark); transition: 0.05s; flex-shrink: 0; }
+.morse-lamp.on { background: var(--bright); box-shadow: 0 0 14px var(--bright), 0 0 25px var(--gold); }
+.morse-prog { flex: 1; height: 6px; background: #1a150b; border: 1px solid var(--dark); overflow: hidden; }
+.morse-fill { width: 0%; height: 100%; background: var(--gold); transition: width 0.1s linear; }
+.morse-lbl { font-size: 0.75rem; color: var(--gold); letter-spacing: 1px; display: flex; justify-content: space-between; }
+.row { display: flex; gap: 10px; margin-bottom: 15px; }
+input { flex: 1; background: #000; border: 1px solid var(--gold); color: var(--bright); padding: 12px; font-size: 1rem; outline: none; }
+button { background: var(--gold); color: #000; border: none; padding: 12px 20px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+button:hover { background: var(--bright); }
+.err { color: var(--red); font-size: 0.9rem; min-height: 20px; margin-bottom: 15px; }
+.hints { margin-top: 20px; border-top: 1px solid #222; padding-top: 15px; text-align: left; font-size: 0.85rem; }
+.hint { background: rgba(197,160,89,0.08); border-left: 2px solid var(--gold); padding: 8px 12px; margin-top: 8px; color: var(--bright); }
+.ftimer { font-size: 2rem; color: var(--bright); margin: 20px 0; letter-spacing: 3px; }
+#vhs { display: none; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, #050505 0px, #050505 3px, rgba(197,160,89,0.5) 4px, rgba(255,230,153,0.8) 5px, #050505 6px); box-shadow: inset 0 0 100px rgba(197,160,89,0.7); z-index: 9999; animation: vhs 0.14s infinite; pointer-events: none; }
+@keyframes vhs { 0%{transform:translate(0,0) skewX(0deg);opacity:0.9} 25%{transform:translate(-8px,3px) skewX(8deg);opacity:0.75} 50%{transform:translate(8px,-3px) skewX(-8deg);opacity:0.95} 75%{transform:translate(-4px,-5px) skewX(4deg);opacity:0.8} 100%{transform:translate(0,0) skewX(0deg);opacity:0.9} }
+.broken { animation: shake 0.12s infinite; border-color: var(--red) !important; }
+.broken h1, .broken .desc { color: var(--red) !important; text-shadow: 2px 0 #0ff, -2px 0 #f00; }
+@keyframes shake { 0%{transform:translate(1px,1px)} 50%{transform:translate(-2px,-1px)} 100%{transform:translate(1px,-1px)} }
+</style>
+</head>
+<body>
+<div id="vhs"></div>
+<div class="box" id="box">
+  <div class="logo"><img src="logo.png" alt="LARGON" onerror="this.style.display='none'"></div>
+  <div id="login-scr">
+    <h1>ДОСТУП ОГРАНИЧЕН</h1>
+    <p class="desc" style="color:var(--txt);">Введите код приглашения для подключения к системе LARGON.</p>
+    <div class="row"><input type="text" id="p-in" placeholder="КОД ДОСТУПА..."><button id="p-btn">ВОЙТИ</button></div>
+    <div class="err" id="p-err"></div>
+  </div>
+  <div id="game-wrap" style="display:none;">
+    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong> / 10</span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
+    <div id="g-scr">
+      <h1 id="t-title">ЗАГРУЗКА...</h1>
+      <p class="desc" id="t-desc"></p>
+      <div class="media" id="m-box"></div>
+      <div class="row"><input type="text" id="a-in" placeholder="ВВЕДИТЕ РАСШИФРОВКУ..."><button id="a-btn">ОТПРАВИТЬ</button></div>
+      <div class="err" id="a-err"></div>
+      <div class="hints"><div style="color:#777;">ПОДСКАЗКИ (<span id="h-cd">...</span>):</div><div id="h-list"></div></div>
+    </div>
+    <div id="f-scr" style="display:none;padding:20px 0;">
+      <h1 style="color:var(--red);">СЕРВЕР ОТКЛЮЧЕН</h1>
+      <p class="desc" style="color:var(--txt);">Соединение разорвано. Следующий протокол откроется по таймеру.</p>
+      <div class="ftimer" id="f-cd">00:00:00</div>
+    </div>
+  </div>
+</div>
+<script>
+const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
+const levels = new Array(
+  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", limitHrs: 72, hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", pauseHrs: 48, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
+  { title: "ПРОТОКОЛ 02", desc: "Ожидание загрузки данных...", answer: "222", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, media: new Array() },
+  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", pauseHrs: 0, broken: true, media: new Array() },
+  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", pauseHrs: 0, media: new Array() }
+);
+
+const MORSE = { 'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ъ':'--.--','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
+let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false;
+let st = { currentLevel: 0, levelStartTime: Date.now(), freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, adminHints: new Array() };
+let auth = false, lastLvl = -1;
+
+function stopMorse() {
+  mPlaying = false; mTimers.forEach(clearTimeout); mTimers = new Array();
+  if (mCtx) { try { mCtx.close(); } catch(e){} mCtx = null; }
+  const b = document.getElementById('m-play'), l = document.getElementById('m-lamp'), f = document.getElementById('m-fill');
+  if (b) b.innerText = "▶ ПРИНЯТЬ СИГНАЛ"; if (l) l.classList.remove('on'); if (f) f.style.width = "0%";
+}
+function playMorse(phrase) {
+  if (mPlaying) { stopMorse(); return; }
+  mPlaying = true;
+  const b = document.getElementById('m-play'), l = document.getElementById('m-lamp'), f = document.getElementById('m-fill');
+  b.innerText = "⏹ ПРЕРВАТЬ";
+  mCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let t = mCtx.currentTime + 0.1;
+  const nb = mCtx.createBuffer(1, mCtx.sampleRate * 25, mCtx.sampleRate), nd = nb.getChannelData(0);
+  for (let i=0; i<nd.length; i++) nd[i] = (Math.random()*2-1)*0.012;
+  const ns = mCtx.createBufferSource(); ns.buffer = nb; ns.connect(mCtx.destination); ns.start(t);
+  const osc = mCtx.createOscillator(), g = mCtx.createGain();
+  osc.frequency.value = 620; g.gain.setValueAtTime(0, t); osc.connect(g); g.connect(mCtx.destination); osc.start(t);
+  const evs = new Array();
+  for (const ch of phrase.toUpperCase()) {
+    if (ch === ' ') { t += 0.75; continue; }
+    const c = MORSE[ch]; if (!c) continue;
+    for (const s of c) {
+      const d = s === '.' ? 0.11 : 0.33;
+      g.gain.setValueAtTime(0.28, t); g.gain.setValueAtTime(0, t + d);
+      evs.push({ s: (t - mCtx.currentTime)*1000, e: (t + d - mCtx.currentTime)*1000 });
+      t += d + 0.11;
+    }
+    t += 0.35;
+  }
+  const tot = (t - mCtx.currentTime)*1000; osc.stop(t + 0.1); ns.stop(t + 0.1);
+  evs.forEach(ev => {
+    mTimers.push(setTimeout(() => { l.classList.add('on'); f.style.width = Math.min(100, (ev.s/tot)*100) + '%'; }, ev.s));
+    mTimers.push(setTimeout(() => { l.classList.remove('on'); }, ev.e));
+  });
+  mTimers.push(setTimeout(() => { f.style.width = '100%'; setTimeout(stopMorse, 400); }, tot));
+}
+function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+function vhs(cb) {
+  if (vhsLock) { if (cb) cb(); return; }
+  vhsLock = true; stopMorse();
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
+    for (let i=0; i<b.length; i++) d[i] = (Math.random()*2-1)*Math.exp(-i/(c.sampleRate*0.4));
+    const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start();
+  } catch(e){}
+  const o = document.getElementById('vhs'); o.style.display = 'block';
+  setTimeout(() => { o.style.display = 'none'; if (cb) cb(); setTimeout(() => { vhsLock = false; }, 2500); }, 1100);
+}
+async function sync() {
+  try {
+    const r = await req(DB + "/gameState.json"), d = await r.json();
+    if (d) {
+      if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
+      st = { ...st, ...d };
+    } else {
+      await req(DB + "/gameState.json", { method: 'PUT', body: JSON.stringify(st) });
+    }
+    auth = sessionStorage.getItem('l_auth') === '1' && sessionStorage.getItem('l_rst') === String(st.resetCount || 0);
+    render();
+  } catch(e){}
+}
+function render() {
+  if (st.isDead) {
+    stopMorse();
+    document.body.style.background = "#020000";
+    document.body.innerHTML = '<div style="color:#ff2a2a;padding:40px;"><h1>FATAL ERROR 0x000000F4</h1><p>SYSTEM DESTROYED.</p></div>';
+    return;
+  }
+  document.getElementById('login-scr').style.display = auth ? 'none' : 'block';
+  document.getElementById('game-wrap').style.display = auth ? 'block' : 'none';
+  if (!auth) return;
+
+  const frozen = st.freezeUntil > Date.now();
+  document.getElementById('top-bar').style.display = frozen ? 'none' : 'flex';
+  document.getElementById('g-scr').style.display = frozen ? 'none' : 'block';
+  document.getElementById('f-scr').style.display = frozen ? 'block' : 'none';
+  if (frozen) { stopMorse(); lastLvl = st.currentLevel; return; }
+
+  if (lastLvl !== st.currentLevel) {
+    stopMorse();
+    lastLvl = st.currentLevel;
+    const l = levels[st.currentLevel];
+    document.getElementById('l-num').innerText = st.currentLevel + 1;
+    document.getElementById('t-title').innerText = l.title;
+    document.getElementById('t-desc').innerText = l.desc;
+    document.getElementById('a-err').innerText = '';
+    document.getElementById('a-in').value = '';
+    document.getElementById('box').className = l.broken ? 'box broken' : 'box';
+    const mb = document.getElementById('m-box'); mb.innerHTML = '';
+    (l.media || new Array()).forEach(m => {
+      if (m.type === 'morse') {
+        mb.innerHTML += '<div class="morse-box"><div class="morse-lbl"><span>ЧАСТОТА: 620 Hz // ПЕРЕХВАТ</span><span>МОРЗЕ [RU]</span></div><div class="morse-top"><div class="morse-lamp" id="m-lamp"></div><div class="morse-prog"><div class="morse-fill" id="m-fill"></div></div><button id="m-play">▶ ПРИНЯТЬ СИГНАЛ</button></div></div>';
+        setTimeout(() => { document.getElementById('m-play').onclick = () => playMorse(m.text); }, 10);
+      }
+      if (m.type === 'video') mb.innerHTML += '<video controls src="' + m.url + '"></video>';
+      if (m.type === 'audio') mb.innerHTML += '<audio controls src="' + m.url + '"></audio>';
+      if (m.type === 'file') mb.innerHTML += '<a class="file-btn" href="' + m.url + '" download>📎 ' + m.name + '</a>';
+    });
+  }
+  const l = levels[st.currentLevel], el = Math.floor((Date.now() - st.levelStartTime)/1000);
+  let h = el >= l.hintSec ? '<div class="hint">⚡ [СИСТЕМА]: ' + l.hint + '</div>' : '';
+  if (Array.isArray(st.adminHints)) st.adminHints.forEach(x => { if (x.level === st.currentLevel && (!x.showAt || Date.now() >= x.showAt)) h += '<div class="hint">👁 [ОПЕРАТОР]: ' + x.text + '</div>'; });
+  document.getElementById('h-list').innerHTML = h;
+}
+document.getElementById('p-btn').onclick = () => {
+  if (document.getElementById('p-in').value.trim().toLowerCase() === (st.entryPassword || "LARGON").toLowerCase()) {
+    sessionStorage.setItem('l_auth', '1'); sessionStorage.setItem('l_rst', String(st.resetCount || 0));
+    auth = true; lastLvl = -1; render();
+  } else document.getElementById('p-err').innerText = "НЕВЕРНЫЙ КОД.";
+};
+document.getElementById('a-btn').onclick = async () => {
+  const v = document.getElementById('a-in').value.trim(); if (!v) return;
+  const l = levels[st.currentLevel];
+  const ok = v.toLowerCase().replace(/\s+/g, '') === l.answer.trim().toLowerCase().replace(/\s+/g, '');
+  await req(DB + "/logs.json", { method: 'POST', body: JSON.stringify({ time: new Date().toLocaleTimeString(), level: st.currentLevel+1, text: v, correct: ok }) });
+  if (ok) {
+    document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = '';
+    vhs(async () => {
+      if (st.currentLevel + 1 >= levels.length) {
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) });
+      } else {
+        const f = l.pauseHrs > 0 ? Date.now() + l.pauseHrs*3600000 : 0;
+        lastLvl = st.currentLevel + 1;
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: st.currentLevel+1, freezeUntil: f, levelStartTime: f || Date.now() }) });
+      }
+      sync();
+    });
+  } else document.getElementById('a-err').innerText = "ОШИБКА: НЕВЕРНЫЙ ОТВЕТ.";
+};
+setInterval(() => {
+  if (st.isDead || !auth) return;
+  if (st.freezeUntil > Date.now()) { document.getElementById('f-cd').innerText = fmt((st.freezeUntil - Date.now())/1000); return; }
+  const l = levels[st.currentLevel], el = Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000));
+  document.getElementById('l-time').innerText = fmt(Math.max(0, (l.limitHrs * 3600) - el));
+  const rem = l.hintSec - el;
+  document.getElementById('h-cd').innerText = rem > 0 ? "через " + fmt(rem) : "активна";
+}, 1000);
+setInterval(sync, 2000); sync();
+</script>
+</body>
+</html>
+
