@@ -104,112 +104,6 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   </div>
 </div>
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LARGON // ПУЛЬТ ОПЕРАТОРА</title>
-<style>
-body { background: #080808; color: #e0d8c8; font-family: monospace; padding: 20px; max-width: 800px; margin: 0 auto; }
-h1, h2 { color: #ffe699; border-bottom: 1px solid #6e5525; padding-bottom: 8px; margin-bottom: 15px; }
-.card { background: #111; border: 1px solid #333; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 15px; }
-.row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-button { background: #c5a059; color: #000; border: none; padding: 10px 15px; font-weight: bold; cursor: pointer; font-family: monospace; }
-button:hover { background: #ffe699; }
-button.danger { background: #ff2a2a; color: #fff; }
-button.revive { background: #2e7d32; color: #fff; }
-input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10px; font-family: monospace; }
-.log-item { padding: 6px; border-bottom: 1px solid #222; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.ok { color: #4caf50; }
-.fail { color: #ff5252; }
-</style>
-</head>
-<body>
-
-<div id="auth-box" class="card" style="text-align: center; margin-top: 50px;">
-  <h2>ДОСТУП ОГРАНИЧЕН</h2>
-  <input type="password" id="adm-pass" placeholder="КОД ДОСТУПА...">
-  <button id="adm-login-btn">ВОЙТИ</button>
-</div>
-
-<div id="panel" style="display: none;">
-  <h1>LARGON // КОНТРОЛЬ КВЕСТА</h1>
-
-  <div class="card">
-    <h2>ТЕКУЩИЙ СТАТУС ИГРОКОВ</h2>
-    <p>Текущий уровень: <strong id="st-lvl" style="color:#ffe699; font-size:1.2rem;">-</strong> / 10</p>
-    <p>Репутация команды: <strong id="st-rep" style="color:#ffe699; font-size:1.2rem;">50%</strong></p>
-    <p>Потрачено времени: <strong id="st-spent">-</strong></p>
-    <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
-    <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
-    <p>Доступ экспертов: <strong id="st-exp">РАЗРЕШЕНЫ</strong></p>
-    <p>Пароль входа на сайт: <strong id="st-pass">LARGON</strong></p>
-  </div>
-
-  <div class="card">
-    <h2>КОНТРОЛЬ РЕПУТАЦИИ И МРАЧНОСТИ САЙТА</h2>
-    <div class="row">
-      <input type="number" id="rep-delta" placeholder="Кол-во % (напр. 15)" style="width: 180px;">
-      <button class="revive" id="btn-rep-add">+ ПРИБАВИТЬ</button>
-      <button class="danger" id="btn-rep-sub">- СНЯТЬ</button>
-    </div>
-    <div class="row">
-      <span style="color:#aaa;">Штраф за истечение таймера (%):</span>
-      <input type="number" id="rep-pen" placeholder="15" style="width: 90px;">
-      <button id="btn-rep-pen">СОХРАНИТЬ ШТРАФ</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>ТАЙМЕР ОТКЛЮЧЕНИЯ СЕРВЕРА (ПАУЗА)</h2>
-    <div class="row">
-      <input type="number" id="custom-hours" placeholder="Часов (напр. 48)" style="width: 180px;" step="0.1">
-      <button id="btn-hours">⏸ ВЫКЛЮЧИТЬ НА ЭТО ВРЕМЯ</button>
-    </div>
-    <div class="row">
-      <input type="datetime-local" id="exact-date" style="color-scheme: dark;">
-      <button id="btn-date">📅 ВКЛЮЧИТЬ В ЭТУ ДАТУ И ЧАС</button>
-    </div>
-    <div class="row">
-      <button id="btn-unfreeze" style="background:#4caf50; color:#fff;">▶ ВКЛЮЧИТЬ СЕРВЕР ПРЯМО СЕЙЧАС</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>УПРАВЛЕНИЕ ВСЕМИ ПОДСКАЗКАМИ</h2>
-    <div class="row">
-      <input type="text" id="hint-text" placeholder="Текст новой подсказки..." style="flex:1; min-width: 220px;">
-    </div>
-    <div class="row">
-      <input type="number" id="hint-mins" placeholder="Через мин (0 = сразу)" style="width: 190px;">
-      <span style="color:#777;">ИЛИ</span>
-      <input type="datetime-local" id="hint-date" style="color-scheme: dark;">
-      <button id="btn-hint">ДОБАВИТЬ ПОДСКАЗКУ</button>
-    </div>
-    <div id="hints-queue" style="margin-top: 10px; border-top: 1px solid #222; padding-top: 8px;"></div>
-  </div>
-
-  <div class="card">
-    <h2>УПРАВЛЕНИЕ ИГРОЙ</h2>
-    <div class="grid">
-      <button id="btn-exp">👥 ПЕРЕКЛЮЧИТЬ ЭКСПЕРТОВ</button>
-      <button id="btn-skip">⏭ ПРОПУСТИТЬ УРОВЕНЬ</button>
-      <button id="btn-pass">🔑 СМЕНИТЬ ПАРОЛЬ ВХОДА</button>
-      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (СБОЙ)</button>
-      <button class="revive" id="btn-resume">🔄 ВОССТАНОВИТЬ С ТОГО ЖЕ МЕСТА</button>
-      <button class="revive" id="btn-revive">⚡ ОЖИВИТЬ НА 10 УРОВЕНЬ</button>
-      <button class="danger" id="btn-reset">🔄 СБРОСИТЬ ВСЁ НА 1 УРОВЕНЬ</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>ЖИВАЯ ЛЕНТА ОТВЕТОВ ИГРОКОВ</h2>
-    <div id="logs-list" style="max-height: 300px; overflow-y: auto;">Загрузка...</div>
-  </div>
-</div>
-
 <script>
 const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
 const levelLimits = new Array(72, 48, 48, 48, 48, 48, 48, 48, 24, 24);
@@ -364,3 +258,4 @@ document.getElementById('btn-reset').onclick = async () => {
 </script>
 </body>
 </html>
+
