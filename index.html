@@ -8,12 +8,18 @@
 :root { --bg: #050505; --card: #0d0d0d; --gold: #c5a059; --bright: #ffe699; --dark: #6e5525; --red: #ff2a2a; --txt: #e0d8c8; --blood: transparent; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
 body { background: var(--bg); color: var(--txt); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; transition: background 0.8s, color 0.8s; }
-body::before { content: ""; position: fixed; inset: 0; box-shadow: inset 0 0 120px var(--blood); pointer-events: none; z-index: 998; transition: box-shadow 0.8s; }
+body::before { content: ""; position: fixed; inset: 0; box-shadow: inset 0 0 130px var(--blood); pointer-events: none; z-index: 998; transition: box-shadow 0.8s; }
 body::after { content: ""; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px); pointer-events: none; z-index: 999; }
 body.rep-low { --bg: #030303; --card: #090909; --gold: #8c6d32; --bright: #bfa054; --dark: #423315; --txt: #b5ad9e; --blood: rgba(60, 0, 0, 0.35); }
-body.rep-bad { --bg: #040000; --card: #0a0202; --gold: #a63232; --bright: #ff6b6b; --dark: #541414; --txt: #c9a3a3; --blood: rgba(150, 0, 0, 0.55); }
-body.rep-crit { --bg: #020000; --card: #070000; --gold: #cc1414; --bright: #ff2a2a; --dark: #4a0505; --txt: #b07474; --blood: rgba(210, 0, 0, 0.8); animation: bloodPulse 3s infinite; }
-@keyframes bloodPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(0.82) contrast(115%)} }
+body.rep-bad { --bg: #060000; --card: #0d0101; --gold: #b82525; --bright: #ff5252; --dark: #660a0a; --txt: #d49a9a; --blood: rgba(160, 0, 0, 0.65); }
+body.rep-bad .logo img { filter: drop-shadow(0 0 18px rgba(255, 0, 0, 0.7)) hue-rotate(-35deg); animation: bloodPulse 2s infinite; }
+body.rep-crit { --bg: #080000; --card: #120000; --gold: #ff1a1a; --bright: #ff4d4d; --dark: #800000; --txt: #ff9999; --blood: rgba(230, 0, 0, 0.92); animation: critGlitch 4s infinite; }
+body.rep-crit .box { border-color: #ff1a1a; box-shadow: 0 0 45px rgba(255, 0, 0, 0.45), inset 0 0 30px rgba(180, 0, 0, 0.35); animation: microShake 0.25s infinite; }
+body.rep-crit h1, body.rep-crit .desc { text-shadow: 2px 0 rgba(255,0,0,0.8), -2px 0 rgba(0,255,255,0.5); }
+body.rep-crit .logo img { filter: drop-shadow(0 0 25px #ff0000) saturate(250%) hue-rotate(-45deg); }
+@keyframes bloodPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(0.75) contrast(125%)} }
+@keyframes microShake { 0%{transform:translate(0,0)} 25%{transform:translate(1px,-1px)} 50%{transform:translate(-1px,1px)} 75%{transform:translate(1px,1px)} 100%{transform:translate(0,0)} }
+@keyframes critGlitch { 0%,92%,100%{transform:skewX(0deg);filter:none} 93%{transform:skewX(6deg);filter:invert(15%) contrast(150%)} 95%{transform:skewX(-8deg);filter:hue-rotate(40deg)} 97%{transform:skewX(3deg)} }
 .box { width: 92%; max-width: 650px; background: var(--card); border: 1px solid var(--dark); box-shadow: 0 0 25px rgba(197,160,89,0.15); padding: 30px; border-radius: 4px; text-align: center; position: relative; z-index: 10; transition: 0.5s; }
 .logo img { max-width: 140px; margin-bottom: 14px; filter: drop-shadow(0 0 12px rgba(255,230,153,0.35)); }
 .exp-badge { display: inline-block; padding: 5px 12px; font-size: 0.78rem; letter-spacing: 1px; margin-bottom: 18px; border: 1px solid var(--gold); color: var(--bright); background: rgba(197,160,89,0.1); }
@@ -44,6 +50,7 @@ button:hover { background: var(--bright); }
 .ftimer { font-size: 2rem; color: var(--bright); margin: 20px 0; letter-spacing: 3px; }
 #vhs { display: none; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, #050505 0px, #050505 3px, rgba(197,160,89,0.5) 4px, rgba(255,230,153,0.8) 5px, #050505 6px); z-index: 9999; animation: vhs 0.14s infinite; pointer-events: none; }
 #lag-scr { display: none; position: fixed; inset: 0; background: rgba(15,0,0,0.94); color: #ff2a2a; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; animation: shake 0.08s infinite; }
+.crash-box { border: 2px solid #ff2a2a; background: #080000; padding: 35px 25px; max-width: 620px; width: 92%; box-shadow: 0 0 60px rgba(255,0,0,0.4); animation: shake 0.18s infinite; }
 @keyframes vhs { 0%{transform:translate(0,0)} 25%{transform:translate(-8px,3px) skewX(8deg)} 50%{transform:translate(8px,-3px) skewX(-8deg)} 75%{transform:translate(-4px,-5px)} 100%{transform:translate(0,0)} }
 .broken { animation: shake 0.12s infinite; border-color: var(--red) !important; }
 .broken h1, .broken .desc { color: var(--red) !important; text-shadow: 2px 0 #0ff, -2px 0 #f00; }
@@ -53,6 +60,14 @@ button:hover { background: var(--bright); }
 <body>
 <div id="vhs"></div>
 <div id="lag-scr"><h1 style="font-size:1.8rem;margin-bottom:12px;">⚠ ВРЕМЯ ПРОТОКОЛА ИСТЕКЛО</h1><p style="font-size:1.1rem;">СБОЙ СИНХРОНИЗАЦИИ // РЕПУТАЦИЯ СНИЖЕНА</p></div>
+<div id="dead-scr" style="display:none; position:fixed; inset:0; background:#030000; z-index:10001; align-items:center; justify-content:center; text-align:center;">
+  <div class="crash-box">
+    <div style="color:#ff2a2a; font-size:0.85rem; letter-spacing:2px; margin-bottom:15px;">[ПЕРЕХВАТ // ОПЕРАТИВНЫЙ ОТДЕЛ]</div>
+    <h1 style="color:#ff2a2a; font-size:1.6rem; margin-bottom:18px;">КРИТИЧЕСКИЙ СБОЙ // ИГРА ЗАВЕРШЕНА</h1>
+    <p style="color:#e0d8c8; line-height:1.7; font-size:1rem; margin-bottom:20px;">«Вы подобрались слишком близко. Уровень угрозы достиг 100%. Ядро LARGON уничтожено, все каналы связи выжжены. Расследование закрыто.»</p>
+    <div style="color:#666; font-size:0.8rem;">ERR_CODE: 0x100_OVERLOAD // CONNECTION LOST</div>
+  </div>
+</div>
 <div class="box" id="box">
   <div class="logo"><img src="logo.png" alt="LARGON" onerror="this.style.display='none'"></div>
   <div><span class="exp-badge" id="exp-badge">ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП</span></div>
@@ -63,7 +78,7 @@ button:hover { background: var(--bright); }
     <div class="err" id="p-err"></div>
   </div>
   <div id="game-wrap" style="display:none;">
-    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong>/10</span><span>РЕПУТАЦИЯ: <strong id="l-rep">100%</strong></span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
+    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong>/10</span><span>РЕПУТАЦИЯ: <strong id="l-rep">50%</strong></span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
     <div id="g-scr">
       <h1 id="t-title">ЗАГРУЗКА...</h1>
       <p class="desc" id="t-desc"></p>
@@ -82,6 +97,7 @@ button:hover { background: var(--bright); }
 <script>
 const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
 const levels = new Array(
+
   { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", limitHrs: 72, hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", pauseHrs: 0, experts: true, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
   { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", limitHrs: 48, hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", pauseHrs: 48, experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
   { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
@@ -91,7 +107,6 @@ const levels = new Array(
   { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", pauseHrs: 0, experts: false, broken: true, media: new Array() },
-
   { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", pauseHrs: 0, experts: true, media: new Array() }
 );
 
@@ -126,17 +141,17 @@ function buildPigpen(phrase) {
   return out + '</div></div>';
 }
 
-let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 100, timeoutPenalty: 25, adminHints: new Array() };
+let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false, crashSoundPlayed = false;
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 50, timeoutPenalty: 15, adminHints: new Array() };
 let auth = false, lastLvl = -1;
 let myId = localStorage.getItem('largon_uid') || ('ag_' + Math.random().toString(36).substr(2, 9));
 localStorage.setItem('largon_uid', myId);
 
 function applyRepTheme(rep) {
   document.body.classList.remove('rep-low', 'rep-bad', 'rep-crit');
-  if (rep < 20) document.body.classList.add('rep-crit');
-  else if (rep < 45) document.body.classList.add('rep-bad');
-  else if (rep < 75) document.body.classList.add('rep-low');
+  if (rep < 15 || rep >= 85) document.body.classList.add('rep-crit');
+  else if (rep < 30 || rep >= 70) document.body.classList.add('rep-bad');
+  else if (rep < 45) document.body.classList.add('rep-low');
 }
 function stopMorse() {
   mPlaying = false; mTimers.forEach(clearTimeout); mTimers = new Array();
@@ -189,8 +204,8 @@ function vhs(cb) {
 }
 async function advanceLevel(isTimeout) {
   const l = levels[st.currentLevel];
-  const curRep = st.reputation !== undefined ? st.reputation : 100;
-  const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25) : 0;
+  const curRep = st.reputation !== undefined ? st.reputation : 50;
+  const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 15) : 0;
   const nextRep = Math.max(0, curRep - pen);
   if (st.currentLevel + 1 >= levels.length) {
     await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: nextRep }) });
@@ -214,10 +229,15 @@ async function sync() {
       st = { ...st, ...d };
       if (!st.started) {
         const now = Date.now(); st.started = true; st.levelStartTime = now;
+
         const l0 = levels[st.currentLevel || 0], initHints = new Array();
         if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintSec || 86400)*1000, isSys: true });
         st.adminHints = initHints;
         await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: now, adminHints: initHints }) });
+      }
+      if (st.reputation >= 100 && !st.isDead) {
+        st.isDead = true;
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) });
       }
     } else {
       const now = Date.now(); st.started = true; st.levelStartTime = now;
@@ -232,9 +252,18 @@ async function sync() {
   } catch(e){}
 }
 function render() {
-  const rep = st.reputation !== undefined ? st.reputation : 100;
+  const rep = st.reputation !== undefined ? st.reputation : 50;
   applyRepTheme(rep);
-  if (st.isDead) { stopMorse(); document.body.style.background = "#020000"; document.body.innerHTML = '<div style="color:#ff2a2a;padding:40px;"><h1>FATAL ERROR 0x000000F4</h1><p>SYSTEM DESTROYED.</p></div>'; return; }
+  const deadScr = document.getElementById('dead-scr');
+  if (st.isDead || rep >= 100) {
+    stopMorse();
+    if (!crashSoundPlayed) { crashSoundPlayed = true; vhs(); }
+    deadScr.style.display = 'flex';
+    return;
+  } else {
+    crashSoundPlayed = false;
+    deadScr.style.display = 'none';
+  }
   const badge = document.getElementById('exp-badge');
   badge.className = st.expertsAllowed !== false ? 'exp-badge' : 'exp-badge locked';
   badge.innerText = st.expertsAllowed !== false ? 'ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП' : 'ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН // ОДИНОЧНЫЙ ПРОТОКОЛ';
@@ -244,7 +273,6 @@ function render() {
 
   document.getElementById('l-rep').innerText = rep + '%';
   const frozen = st.freezeUntil > Date.now();
-
   document.getElementById('top-bar').style.display = frozen ? 'none' : 'flex';
   document.getElementById('g-scr').style.display = frozen ? 'none' : 'block';
   document.getElementById('f-scr').style.display = frozen ? 'block' : 'none';
@@ -314,4 +342,3 @@ setInterval(sync, 2000); sync();
 </script>
 </body>
 </html>
-
