@@ -34,7 +34,7 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   <div class="card">
     <h2>ТЕКУЩИЙ СТАТУС ИГРОКОВ</h2>
     <p>Текущий уровень: <strong id="st-lvl" style="color:#ffe699; font-size:1.2rem;">-</strong> / 10</p>
-    <p>Репутация команды: <strong id="st-rep" style="color:#ffe699; font-size:1.2rem;">50%</strong></p>
+    <p>Шкала угрозы (0% ок -> 100% крах): <strong id="st-rep" style="color:#4caf50; font-size:1.2rem;">0%</strong></p>
     <p>Потрачено времени: <strong id="st-spent">-</strong></p>
     <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
     <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
@@ -43,16 +43,21 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   </div>
 
   <div class="card">
-    <h2>КОНТРОЛЬ РЕПУТАЦИИ И МРАЧНОСТИ САЙТА</h2>
+    <h2>КОНТРОЛЬ ШКАЛЫ УГРОЗЫ И ВОССТАНОВЛЕНИЯ</h2>
     <div class="row">
-      <input type="number" id="rep-delta" placeholder="Кол-во % (напр. 15)" style="width: 180px;">
-      <button class="revive" id="btn-rep-add">+ ПРИБАВИТЬ</button>
-      <button class="danger" id="btn-rep-sub">- СНЯТЬ</button>
+      <input type="number" id="rep-delta" placeholder="Кол-во % (напр. 25)" style="width: 170px;">
+      <button class="danger" id="btn-rep-add">+ ПРИБАВИТЬ (ХУЖЕ)</button>
+      <button class="revive" id="btn-rep-sub">- СНЯТЬ (ЛУЧШЕ)</button>
     </div>
     <div class="row">
-      <span style="color:#aaa;">Штраф за истечение таймера (%):</span>
-      <input type="number" id="rep-pen" placeholder="15" style="width: 90px;">
-      <button id="btn-rep-pen">СОХРАНИТЬ ШТРАФ</button>
+      <span style="color:#aaa;">Штраф за истечение таймера (+%):</span>
+      <input type="number" id="rep-pen" placeholder="25" style="width: 80px;">
+      <button id="btn-rep-pen">СОХРАНИТЬ</button>
+    </div>
+    <div class="row" style="border-top: 1px solid #222; padding-top: 10px; margin-top: 10px;">
+      <input type="number" id="resume-rep" placeholder="Вернуть с % (0-99)" style="width: 170px;">
+      <button class="revive" id="btn-resume-custom">🔄 ВОССТАНОВИТЬ С ЭТИМИ %</button>
+      <button class="revive" id="btn-resume-zero">✨ ВОССТАНОВИТЬ С 0%</button>
     </div>
   </div>
 
@@ -91,8 +96,7 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
       <button id="btn-exp">👥 ПЕРЕКЛЮЧИТЬ ЭКСПЕРТОВ</button>
       <button id="btn-skip">⏭ ПРОПУСТИТЬ УРОВЕНЬ</button>
       <button id="btn-pass">🔑 СМЕНИТЬ ПАРОЛЬ ВХОДА</button>
-      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (СБОЙ)</button>
-      <button class="revive" id="btn-resume">🔄 ВОССТАНОВИТЬ С ТОГО ЖЕ МЕСТА</button>
+      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (100% КРАХ)</button>
       <button class="revive" id="btn-revive">⚡ ОЖИВИТЬ НА 10 УРОВЕНЬ</button>
       <button class="danger" id="btn-reset">🔄 СБРОСИТЬ ВСЁ НА 1 УРОВЕНЬ</button>
     </div>
@@ -138,11 +142,11 @@ async function load() {
     if (!d) return;
     if (d.gameState) {
       st = d.gameState;
-      const rep = st.reputation !== undefined ? st.reputation : 50;
+      const rep = st.reputation !== undefined ? st.reputation : 0;
       const repEl = document.getElementById('st-rep');
       repEl.innerText = rep + "%";
-      repEl.style.color = (rep >= 85 || rep < 15) ? "#ff2a2a" : ((rep >= 70 || rep < 30) ? "#ff8a65" : "#4caf50");
-      if (!penLoaded) { document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 15; penLoaded = true; }
+      repEl.style.color = rep >= 85 ? "#ff2a2a" : (rep >= 60 ? "#ff8a65" : "#4caf50");
+      if (!penLoaded) { document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25; penLoaded = true; }
 
       document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ УНИЧТОЖЕН (Ур." + (st.currentLevel + 1) + ")" : (st.currentLevel + 1);
       document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
@@ -171,10 +175,10 @@ async function load() {
 
 async function changeRep(sign) {
   const val = parseFloat(document.getElementById('rep-delta').value);
-  if (!val || val <= 0) return alert("Введите число процентов");
-  const cur = st.reputation !== undefined ? st.reputation : 50;
+  if (isNaN(val) || val <= 0) return alert("Введите число процентов");
+  const cur = st.reputation !== undefined ? st.reputation : 0;
   const next = Math.max(0, Math.min(100, cur + sign * val));
-  const dead = next >= 100 ? true : st.isDead;
+  const dead = next >= 100 ? true : false;
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ reputation: next, isDead: dead }) });
   document.getElementById('rep-delta').value = '';
   load();
@@ -185,8 +189,20 @@ document.getElementById('btn-rep-pen').onclick = async () => {
   const p = parseFloat(document.getElementById('rep-pen').value);
   if (isNaN(p) || p < 0) return;
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ timeoutPenalty: p }) });
-  alert("Штраф за истечение времени сохранен: -" + p + "%");
+  alert("Штраф за истечение времени сохранен: +" + p + "% к угрозе");
 };
+
+async function resumeWithRep(targetRep) {
+  const r = Math.max(0, Math.min(99, targetRep));
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, reputation: r, freezeUntil: 0 }) });
+  load();
+}
+document.getElementById('btn-resume-custom').onclick = () => {
+  const v = parseFloat(document.getElementById('resume-rep').value);
+  if (isNaN(v) || v < 0 || v >= 100) return alert("Введите число от 0 до 99");
+  resumeWithRep(v);
+};
+document.getElementById('btn-resume-zero').onclick = () => resumeWithRep(0);
 
 async function pushHint(idx) {
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
@@ -241,18 +257,13 @@ document.getElementById('btn-pass').onclick = async () => {
   const p = prompt("Новый пароль входа:", st.entryPassword || "LARGON");
   if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); }
 };
-document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) }); load(); } };
-document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, reputation: 50, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
-document.getElementById('btn-resume').onclick = async () => {
-  if (!confirm("Восстановить игру на том же уровне с репутацией 50%?")) return;
-  const safeRep = (st.reputation >= 100 || st.reputation <= 0) ? 50 : st.reputation;
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, reputation: safeRep, freezeUntil: 0 }) });
-  load();
-};
-document.getElementById('btn-reset').onclick = async () => {
+document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт (100% крах)?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: 100 }) }); load(); } };
 
+document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт (100% крах)?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: 100 }) }); load(); } };
+document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, reputation: 0, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
+document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 50, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 15, adminHints: new Array() } }) });
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, adminHints: new Array() } }) });
   load();
 };
 </script>

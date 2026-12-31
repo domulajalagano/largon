@@ -59,7 +59,7 @@ button:hover { background: var(--bright); }
 </head>
 <body>
 <div id="vhs"></div>
-<div id="lag-scr"><h1 style="font-size:1.8rem;margin-bottom:12px;">⚠ ВРЕМЯ ПРОТОКОЛА ИСТЕКЛО</h1><p style="font-size:1.1rem;">СБОЙ СИНХРОНИЗАЦИИ // РЕПУТАЦИЯ СНИЖЕНА</p></div>
+<div id="lag-scr"><h1 style="font-size:1.8rem;margin-bottom:12px;">⚠ ВРЕМЯ ПРОТОКОЛА ИСТЕКЛО</h1><p style="font-size:1.1rem;">СБОЙ СИНХРОНИЗАЦИИ // УРОВЕНЬ УГРОЗЫ ПОВЫШЕН</p></div>
 <div id="dead-scr" style="display:none; position:fixed; inset:0; background:#030000; z-index:10001; align-items:center; justify-content:center; text-align:center;">
   <div class="crash-box">
     <div style="color:#ff2a2a; font-size:0.85rem; letter-spacing:2px; margin-bottom:15px;">[ПЕРЕХВАТ // ОПЕРАТИВНЫЙ ОТДЕЛ]</div>
@@ -78,7 +78,7 @@ button:hover { background: var(--bright); }
     <div class="err" id="p-err"></div>
   </div>
   <div id="game-wrap" style="display:none;">
-    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong>/10</span><span>РЕПУТАЦИЯ: <strong id="l-rep">50%</strong></span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
+    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong>/10</span><span>УГРОЗА: <strong id="l-rep">0%</strong></span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
     <div id="g-scr">
       <h1 id="t-title">ЗАГРУЗКА...</h1>
       <p class="desc" id="t-desc"></p>
@@ -142,16 +142,16 @@ function buildPigpen(phrase) {
 }
 
 let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false, crashSoundPlayed = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 50, timeoutPenalty: 15, adminHints: new Array() };
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: 25, adminHints: new Array() };
 let auth = false, lastLvl = -1;
 let myId = localStorage.getItem('largon_uid') || ('ag_' + Math.random().toString(36).substr(2, 9));
 localStorage.setItem('largon_uid', myId);
 
 function applyRepTheme(rep) {
   document.body.classList.remove('rep-low', 'rep-bad', 'rep-crit');
-  if (rep < 15 || rep >= 85) document.body.classList.add('rep-crit');
-  else if (rep < 30 || rep >= 70) document.body.classList.add('rep-bad');
-  else if (rep < 45) document.body.classList.add('rep-low');
+  if (rep >= 85) document.body.classList.add('rep-crit');
+  else if (rep >= 70) document.body.classList.add('rep-bad');
+  else if (rep >= 45) document.body.classList.add('rep-low');
 }
 function stopMorse() {
   mPlaying = false; mTimers.forEach(clearTimeout); mTimers = new Array();
@@ -204,10 +204,10 @@ function vhs(cb) {
 }
 async function advanceLevel(isTimeout) {
   const l = levels[st.currentLevel];
-  const curRep = st.reputation !== undefined ? st.reputation : 50;
-  const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 15) : 0;
-  const nextRep = Math.max(0, curRep - pen);
-  if (st.currentLevel + 1 >= levels.length) {
+  const curRep = st.reputation !== undefined ? st.reputation : 0;
+  const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25) : 0;
+  const nextRep = Math.min(100, curRep + pen);
+  if (st.currentLevel + 1 >= levels.length || nextRep >= 100) {
     await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: nextRep }) });
   } else {
     const nextIdx = st.currentLevel + 1;
@@ -252,7 +252,7 @@ async function sync() {
   } catch(e){}
 }
 function render() {
-  const rep = st.reputation !== undefined ? st.reputation : 50;
+  const rep = st.reputation !== undefined ? st.reputation : 0;
   applyRepTheme(rep);
   const deadScr = document.getElementById('dead-scr');
   if (st.isDead || rep >= 100) {
