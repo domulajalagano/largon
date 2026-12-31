@@ -37,6 +37,7 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
     <p>Потрачено времени: <strong id="st-spent">-</strong></p>
     <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
     <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
+    <p>Доступ экспертов: <strong id="st-exp">РАЗРЕШЕНЫ</strong></p>
     <p>Пароль входа на сайт: <strong id="st-pass">LARGON</strong></p>
   </div>
 
@@ -72,6 +73,7 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   <div class="card">
     <h2>УПРАВЛЕНИЕ ИГРОЙ</h2>
     <div class="grid">
+      <button id="btn-exp">👥 ПЕРЕКЛЮЧИТЬ ЭКСПЕРТОВ</button>
       <button id="btn-skip">⏭ ПРОПУСТИТЬ УРОВЕНЬ</button>
       <button id="btn-pass">🔑 СМЕНИТЬ ПАРОЛЬ ВХОДА</button>
       <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (СБОЙ)</button>
@@ -116,6 +118,7 @@ async function load() {
       document.getElementById('st-spent').innerText = waiting ? "00:00:00 (ожидание первого входа)" : fmt(el);
       document.getElementById('st-left').innerText = fmt(left);
       document.getElementById('st-freeze').innerHTML = st.freezeUntil > Date.now() ? '<span style="color:#ff2a2a;">ОТКЛЮЧЕН до ' + new Date(st.freezeUntil).toLocaleString('ru-RU') + '</span>' : '<span style="color:#4caf50;">РАБОТАЕТ</span>';
+      document.getElementById('st-exp').innerHTML = (st.expertsAllowed !== false) ? '<span style="color:#4caf50;">РАЗРЕШЕНЫ</span>' : '<span style="color:#ff2a2a;">ЗАПРЕЩЕНЫ (ОДИНОЧНЫЙ)</span>';
 
       const q = document.getElementById('hints-queue');
       if (Array.isArray(st.adminHints) && st.adminHints.length > 0) {
@@ -141,6 +144,12 @@ async function setFreeze(until) {
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now(), started: true }) });
   load();
 }
+
+document.getElementById('btn-exp').onclick = async () => {
+  const nextVal = !(st.expertsAllowed !== false);
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ expertsAllowed: nextVal }) });
+  load();
+};
 
 document.getElementById('btn-hours').onclick = () => { const h = parseFloat(document.getElementById('custom-hours').value); if (h > 0) setFreeze(Date.now() + h * 3600000); };
 document.getElementById('btn-date').onclick = () => { const v = document.getElementById('exact-date').value; if (v && new Date(v).getTime() > Date.now()) setFreeze(new Date(v).getTime()); };
@@ -178,7 +187,7 @@ document.getElementById('btn-kill').onclick = async () => { if (confirm("Сло�
 document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", adminHints: new Array() } }) });
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", adminHints: new Array() } }) });
   load();
 };
 </script>
