@@ -34,11 +34,26 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   <div class="card">
     <h2>ТЕКУЩИЙ СТАТУС ИГРОКОВ</h2>
     <p>Текущий уровень: <strong id="st-lvl" style="color:#ffe699; font-size:1.2rem;">-</strong> / 10</p>
+    <p>Репутация команды: <strong id="st-rep" style="color:#ffe699; font-size:1.2rem;">100%</strong></p>
     <p>Потрачено времени: <strong id="st-spent">-</strong></p>
     <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
     <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
     <p>Доступ экспертов: <strong id="st-exp">РАЗРЕШЕНЫ</strong></p>
     <p>Пароль входа на сайт: <strong id="st-pass">LARGON</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>КОНТРОЛЬ РЕПУТАЦИИ И МРАЧНОСТИ САЙТА</h2>
+    <div class="row">
+      <input type="number" id="rep-delta" placeholder="Кол-во % (напр. 15)" style="width: 180px;">
+      <button class="revive" id="btn-rep-add">+ ПРИБАВИТЬ</button>
+      <button class="danger" id="btn-rep-sub">- СНЯТЬ</button>
+    </div>
+    <div class="row">
+      <span style="color:#aaa;">Штраф за истечение таймера (%):</span>
+      <input type="number" id="rep-pen" placeholder="25" style="width: 90px;">
+      <button id="btn-rep-pen">СОХРАНИТЬ ШТРАФ</button>
+    </div>
   </div>
 
   <div class="card">
@@ -93,7 +108,7 @@ const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = w
 const levelLimits = new Array(72, 48, 48, 48, 48, 48, 48, 48, 24, 24);
 const sysHints = new Array(
   { sec: 86400, text: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем." },
-  { sec: 3600, text: "Подсказка в разработке" },
+  { sec: 43200, text: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»)." },
   { sec: 3600, text: "Подсказка в разработке" },
   { sec: 3600, text: "Подсказка в разработке" },
   { sec: 3600, text: "Подсказка в разработке" },
@@ -103,7 +118,7 @@ const sysHints = new Array(
   { sec: 1800, text: "Аварийный канал поврежден." },
   { sec: 1800, text: "Финальный протокол." }
 );
-let st = {};
+let st = {}, penLoaded = false;
 
 function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
 function login() {
@@ -122,6 +137,12 @@ async function load() {
     if (!d) return;
     if (d.gameState) {
       st = d.gameState;
+      const rep = st.reputation !== undefined ? st.reputation : 100;
+      const repEl = document.getElementById('st-rep');
+      repEl.innerText = rep + "%";
+      repEl.style.color = rep < 20 ? "#ff2a2a" : (rep < 50 ? "#ff8a65" : "#4caf50");
+      if (!penLoaded) { document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25; penLoaded = true; }
+
       document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ СЛОМАН" : (st.currentLevel + 1);
       document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
       const waiting = (st.started === false);
@@ -147,54 +168,56 @@ async function load() {
   } catch (e) {}
 }
 
+async function changeRep(sign) {
+  const val = parseFloat(document.getElementById('rep-delta').value);
+  if (!val || val <= 0) return alert("Введите число процентов");
+  const cur = st.reputation !== undefined ? st.reputation : 100;
+  const next = Math.max(0, Math.min(100, cur + sign * val));
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ reputation: next }) });
+  document.getElementById('rep-delta').value = '';
+  load();
+}
+document.getElementById('btn-rep-add').onclick = () => changeRep(1);
+document.getElementById('btn-rep-sub').onclick = () => changeRep(-1);
+document.getElementById('btn-rep-pen').onclick = async () => {
+  const p = parseFloat(document.getElementById('rep-pen').value);
+  if (isNaN(p) || p < 0) return;
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ timeoutPenalty: p }) });
+  alert("Штраф за истечение времени сохранен: -" + p + "%");
+};
+
 async function pushHint(idx) {
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
   if (hints[idx]) hints[idx].showAt = Date.now() - 1000;
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
   load();
 }
-
 async function editHint(idx) {
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
   if (!hints[idx]) return;
   const newTxt = prompt("Изменить текст подсказки:", hints[idx].text);
-  if (newTxt !== null && newTxt.trim()) {
-    hints[idx].text = newTxt.trim();
-    await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
-    load();
-  }
+  if (newTxt !== null && newTxt.trim()) { hints[idx].text = newTxt.trim(); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) }); load(); }
 }
-
 async function delHint(idx) {
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
   hints.splice(idx, 1);
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
   load();
 }
-
 async function setFreeze(until) {
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now(), started: true }) });
   load();
 }
 
-document.getElementById('btn-exp').onclick = async () => {
-  const nextVal = !(st.expertsAllowed !== false);
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ expertsAllowed: nextVal }) });
-  load();
-};
-
+document.getElementById('btn-exp').onclick = async () => { const nextVal = !(st.expertsAllowed !== false); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ expertsAllowed: nextVal }) }); load(); };
 document.getElementById('btn-hours').onclick = () => { const h = parseFloat(document.getElementById('custom-hours').value); if (h > 0) setFreeze(Date.now() + h * 3600000); };
 document.getElementById('btn-date').onclick = () => { const v = document.getElementById('exact-date').value; if (v && new Date(v).getTime() > Date.now()) setFreeze(new Date(v).getTime()); };
 document.getElementById('btn-unfreeze').onclick = () => setFreeze(0);
 
 document.getElementById('btn-hint').onclick = async () => {
   const txt = document.getElementById('hint-text').value.trim(); if (!txt) return;
-  const mins = parseFloat(document.getElementById('hint-mins').value);
-  const dtVal = document.getElementById('hint-date').value;
-  let showAt = 0;
-  if (dtVal) showAt = new Date(dtVal).getTime();
-  else if (mins > 0) showAt = Date.now() + mins * 60000;
-
+  const mins = parseFloat(document.getElementById('hint-mins').value), dtVal = document.getElementById('hint-date').value;
+  let showAt = dtVal ? new Date(dtVal).getTime() : (mins > 0 ? Date.now() + mins * 60000 : 0);
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
   hints.push({ level: st.currentLevel || 0, text: txt, showAt: showAt });
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
@@ -216,14 +239,14 @@ document.getElementById('btn-pass').onclick = async () => {
   const p = prompt("Новый пароль входа:", st.entryPassword || "LARGON");
   if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); }
 };
-
 document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) }); load(); } };
 document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", adminHints: new Array() } }) });
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 100, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, adminHints: new Array() } }) });
   load();
 };
 </script>
 </body>
 </html>
+

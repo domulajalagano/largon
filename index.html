@@ -5,28 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LARGON</title>
 <style>
-:root { --bg: #050505; --card: #0d0d0d; --gold: #c5a059; --bright: #ffe699; --dark: #6e5525; --red: #ff2a2a; --txt: #e0d8c8; }
+:root { --bg: #050505; --card: #0d0d0d; --gold: #c5a059; --bright: #ffe699; --dark: #6e5525; --red: #ff2a2a; --txt: #e0d8c8; --blood: transparent; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
-body { background: var(--bg); color: var(--txt); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+body { background: var(--bg); color: var(--txt); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; transition: background 0.8s, color 0.8s; }
+body::before { content: ""; position: fixed; inset: 0; box-shadow: inset 0 0 120px var(--blood); pointer-events: none; z-index: 998; transition: box-shadow 0.8s; }
 body::after { content: ""; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px); pointer-events: none; z-index: 999; }
-.box { width: 92%; max-width: 650px; background: var(--card); border: 1px solid var(--dark); box-shadow: 0 0 25px rgba(197,160,89,0.15); padding: 30px; border-radius: 4px; text-align: center; position: relative; z-index: 10; }
-.logo img { max-width: 140px; margin-bottom: 16px; filter: drop-shadow(0 0 12px rgba(255,230,153,0.35)); }
+body.rep-low { --bg: #030303; --card: #090909; --gold: #8c6d32; --bright: #bfa054; --dark: #423315; --txt: #b5ad9e; --blood: rgba(60, 0, 0, 0.35); }
+body.rep-bad { --bg: #040000; --card: #0a0202; --gold: #a63232; --bright: #ff6b6b; --dark: #541414; --txt: #c9a3a3; --blood: rgba(150, 0, 0, 0.55); }
+body.rep-crit { --bg: #020000; --card: #070000; --gold: #cc1414; --bright: #ff2a2a; --dark: #4a0505; --txt: #b07474; --blood: rgba(210, 0, 0, 0.8); animation: bloodPulse 3s infinite; }
+@keyframes bloodPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(0.82) contrast(115%)} }
+.box { width: 92%; max-width: 650px; background: var(--card); border: 1px solid var(--dark); box-shadow: 0 0 25px rgba(197,160,89,0.15); padding: 30px; border-radius: 4px; text-align: center; position: relative; z-index: 10; transition: 0.5s; }
+.logo img { max-width: 140px; margin-bottom: 14px; filter: drop-shadow(0 0 12px rgba(255,230,153,0.35)); }
 .exp-badge { display: inline-block; padding: 5px 12px; font-size: 0.78rem; letter-spacing: 1px; margin-bottom: 18px; border: 1px solid var(--gold); color: var(--bright); background: rgba(197,160,89,0.1); }
 .exp-badge.locked { border-color: var(--red); color: var(--red); background: rgba(255,42,42,0.1); }
-.bar { display: flex; justify-content: space-between; border-bottom: 1px solid var(--dark); padding-bottom: 10px; margin-bottom: 25px; font-size: 0.85rem; color: var(--gold); }
+.bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--dark); padding-bottom: 10px; margin-bottom: 25px; font-size: 0.82rem; color: var(--gold); }
 h1 { font-size: 1.35rem; color: var(--bright); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
 .desc { font-size: 1rem; line-height: 1.6; margin-bottom: 25px; white-space: pre-line; color: var(--gold); letter-spacing: 1px; }
 .media { margin-bottom: 22px; display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
 .media video, .media audio { width: 100%; border: 1px solid var(--dark); }
 .file-btn { padding: 10px 18px; border: 1px dashed var(--gold); color: var(--bright); text-decoration: none; font-size: 0.9rem; }
-.morse-box { width: 100%; background: #070707; border: 1px solid var(--gold); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 15px rgba(197,160,89,0.08); }
+.morse-box { width: 100%; background: #070707; border: 1px solid var(--gold); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .morse-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .morse-lamp { width: 14px; height: 14px; border-radius: 50%; background: #2a2110; border: 1px solid var(--dark); transition: 0.05s; flex-shrink: 0; }
-.morse-lamp.on { background: var(--bright); box-shadow: 0 0 14px var(--bright), 0 0 25px var(--gold); }
+.morse-lamp.on { background: var(--bright); box-shadow: 0 0 14px var(--bright); }
 .morse-prog { flex: 1; height: 6px; background: #1a150b; border: 1px solid var(--dark); overflow: hidden; }
 .morse-fill { width: 0%; height: 100%; background: var(--gold); transition: width 0.1s linear; }
 .morse-lbl { font-size: 0.75rem; color: var(--gold); letter-spacing: 1px; display: flex; justify-content: space-between; }
-.pigpen-box { width: 100%; background: #070707; border: 1px solid var(--gold); padding: 18px 12px; box-shadow: inset 0 0 18px rgba(197,160,89,0.08); }
+.pigpen-box { width: 100%; background: #070707; border: 1px solid var(--gold); padding: 18px 12px; }
 .pigpen-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
 .pigpen-space { width: 22px; }
 .row { display: flex; gap: 10px; margin-bottom: 15px; }
@@ -37,15 +42,17 @@ button:hover { background: var(--bright); }
 .hints { margin-top: 20px; border-top: 1px solid #222; padding-top: 15px; text-align: left; font-size: 0.85rem; }
 .hint { background: rgba(197,160,89,0.08); border-left: 2px solid var(--gold); padding: 8px 12px; margin-top: 8px; color: var(--bright); }
 .ftimer { font-size: 2rem; color: var(--bright); margin: 20px 0; letter-spacing: 3px; }
-#vhs { display: none; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, #050505 0px, #050505 3px, rgba(197,160,89,0.5) 4px, rgba(255,230,153,0.8) 5px, #050505 6px); box-shadow: inset 0 0 100px rgba(197,160,89,0.7); z-index: 9999; animation: vhs 0.14s infinite; pointer-events: none; }
-@keyframes vhs { 0%{transform:translate(0,0) skewX(0deg);opacity:0.9} 25%{transform:translate(-8px,3px) skewX(8deg);opacity:0.75} 50%{transform:translate(8px,-3px) skewX(-8deg);opacity:0.95} 75%{transform:translate(-4px,-5px) skewX(4deg);opacity:0.8} 100%{transform:translate(0,0) skewX(0deg);opacity:0.9} }
+#vhs { display: none; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, #050505 0px, #050505 3px, rgba(197,160,89,0.5) 4px, rgba(255,230,153,0.8) 5px, #050505 6px); z-index: 9999; animation: vhs 0.14s infinite; pointer-events: none; }
+#lag-scr { display: none; position: fixed; inset: 0; background: rgba(15,0,0,0.94); color: #ff2a2a; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; animation: shake 0.08s infinite; }
+@keyframes vhs { 0%{transform:translate(0,0)} 25%{transform:translate(-8px,3px) skewX(8deg)} 50%{transform:translate(8px,-3px) skewX(-8deg)} 75%{transform:translate(-4px,-5px)} 100%{transform:translate(0,0)} }
 .broken { animation: shake 0.12s infinite; border-color: var(--red) !important; }
 .broken h1, .broken .desc { color: var(--red) !important; text-shadow: 2px 0 #0ff, -2px 0 #f00; }
-@keyframes shake { 0%{transform:translate(1px,1px)} 50%{transform:translate(-2px,-1px)} 100%{transform:translate(1px,-1px)} }
+@keyframes shake { 0%{transform:translate(2px,1px)} 50%{transform:translate(-2px,-2px)} 100%{transform:translate(1px,-1px)} }
 </style>
 </head>
 <body>
 <div id="vhs"></div>
+<div id="lag-scr"><h1 style="font-size:1.8rem;margin-bottom:12px;">⚠ ВРЕМЯ ПРОТОКОЛА ИСТЕКЛО</h1><p style="font-size:1.1rem;">СБОЙ СИНХРОНИЗАЦИИ // РЕПУТАЦИЯ СНИЖЕНА</p></div>
 <div class="box" id="box">
   <div class="logo"><img src="logo.png" alt="LARGON" onerror="this.style.display='none'"></div>
   <div><span class="exp-badge" id="exp-badge">ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП</span></div>
@@ -56,7 +63,7 @@ button:hover { background: var(--bright); }
     <div class="err" id="p-err"></div>
   </div>
   <div id="game-wrap" style="display:none;">
-    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong> / 10</span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
+    <div class="bar" id="top-bar"><span>УРОВЕНЬ: <strong id="l-num">1</strong>/10</span><span>РЕПУТАЦИЯ: <strong id="l-rep">100%</strong></span><span>ОСТАЛОСЬ: <strong id="l-time">--:--:--</strong></span></div>
     <div id="g-scr">
       <h1 id="t-title">ЗАГРУЗКА...</h1>
       <p class="desc" id="t-desc"></p>
@@ -76,7 +83,7 @@ button:hover { background: var(--bright); }
 const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
 const levels = new Array(
   { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", limitHrs: 72, hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", pauseHrs: 0, experts: true, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
-  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", limitHrs: 48, hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Символы взяты из классического масонского шифра («крестики-нолики») по русскому алфавиту: сетки по 3 буквы с точками.", pauseHrs: 48, experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
+  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", limitHrs: 48, hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", pauseHrs: 48, experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
   { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
@@ -84,6 +91,7 @@ const levels = new Array(
   { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
   { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", pauseHrs: 0, experts: false, broken: true, media: new Array() },
+
   { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", pauseHrs: 0, experts: true, media: new Array() }
 );
 
@@ -92,41 +100,44 @@ const RU_ABC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮ
 
 function buildPigpen(phrase) {
   let out = '<div class="pigpen-box"><div class="morse-lbl"><span>КРИПТОГРАММА // ПЕРЕХВАТ</span><span>ДОКУМЕНТ [RU]</span></div><div class="pigpen-row">';
-
   for (const ch of phrase.toUpperCase()) {
     if (ch === ' ') { out += '<div class="pigpen-space"></div>'; continue; }
     const idx = RU_ABC.indexOf(ch);
     if (idx === -1) continue;
     let svg = '';
     if (idx < 27) {
-      const cell = idx % 9, dots = Math.floor(idx / 9);
-      const r = Math.floor(cell / 3), c = cell % 3;
-      if (r > 0) svg += '<line x1="6" y1="6" x2="34" y2="6" stroke="#ffe699" stroke-width="2.5"/>';
-      if (r < 2) svg += '<line x1="6" y1="34" x2="34" y2="34" stroke="#ffe699" stroke-width="2.5"/>';
-      if (c > 0) svg += '<line x1="6" y1="6" x2="6" y2="34" stroke="#ffe699" stroke-width="2.5"/>';
-      if (c < 2) svg += '<line x1="34" y1="6" x2="34" y2="34" stroke="#ffe699" stroke-width="2.5"/>';
-      if (dots === 1) svg += '<circle cx="20" cy="20" r="2.8" fill="#ffe699"/>';
-      if (dots === 2) svg += '<circle cx="15" cy="20" r="2.5" fill="#ffe699"/><circle cx="25" cy="20" r="2.5" fill="#ffe699"/>';
+      const cell = idx % 9, dots = Math.floor(idx / 9), r = Math.floor(cell / 3), c = cell % 3;
+      if (r > 0) svg += '<line x1="6" y1="6" x2="34" y2="6" stroke="currentColor" stroke-width="2.5"/>';
+      if (r < 2) svg += '<line x1="6" y1="34" x2="34" y2="34" stroke="currentColor" stroke-width="2.5"/>';
+      if (c > 0) svg += '<line x1="6" y1="6" x2="6" y2="34" stroke="currentColor" stroke-width="2.5"/>';
+      if (c < 2) svg += '<line x1="34" y1="6" x2="34" y2="34" stroke="currentColor" stroke-width="2.5"/>';
+      if (dots === 1) svg += '<circle cx="20" cy="20" r="2.8" fill="currentColor"/>';
+      if (dots === 2) svg += '<circle cx="15" cy="20" r="2.5" fill="currentColor"/><circle cx="25" cy="20" r="2.5" fill="currentColor"/>';
     } else {
       const xIdx = idx - 27, dir = xIdx % 4, hasDot = xIdx >= 4;
-      if (dir === 0) svg += '<polyline points="8,8 20,24 32,8" fill="none" stroke="#ffe699" stroke-width="2.5"/>';
-      if (dir === 1) svg += '<polyline points="8,8 24,20 8,32" fill="none" stroke="#ffe699" stroke-width="2.5"/>';
-      if (dir === 2) svg += '<polyline points="32,8 16,20 32,32" fill="none" stroke="#ffe699" stroke-width="2.5"/>';
-      if (dir === 3) svg += '<polyline points="8,32 20,16 32,32" fill="none" stroke="#ffe699" stroke-width="2.5"/>';
-      if (hasDot) svg += '<circle cx="20" cy="20" r="2.8" fill="#ffe699"/>';
+      if (dir === 0) svg += '<polyline points="8,8 20,24 32,8" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+      if (dir === 1) svg += '<polyline points="8,8 24,20 8,32" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+      if (dir === 2) svg += '<polyline points="32,8 16,20 32,32" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+      if (dir === 3) svg += '<polyline points="8,32 20,16 32,32" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+      if (hasDot) svg += '<circle cx="20" cy="20" r="2.8" fill="currentColor"/>';
     }
-    out += '<svg width="38" height="38" viewBox="0 0 40 40">' + svg + '</svg>';
+    out += '<svg width="38" height="38" viewBox="0 0 40 40" style="color:var(--bright);">' + svg + '</svg>';
   }
   return out + '</div></div>';
 }
 
-let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", adminHints: new Array() };
+let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false;
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 100, timeoutPenalty: 25, adminHints: new Array() };
 let auth = false, lastLvl = -1;
+let myId = localStorage.getItem('largon_uid') || ('ag_' + Math.random().toString(36).substr(2, 9));
+localStorage.setItem('largon_uid', myId);
 
-let myId = localStorage.getItem('largon_uid');
-if (!myId) { myId = 'ag_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('largon_uid', myId); }
-
+function applyRepTheme(rep) {
+  document.body.classList.remove('rep-low', 'rep-bad', 'rep-crit');
+  if (rep < 20) document.body.classList.add('rep-crit');
+  else if (rep < 45) document.body.classList.add('rep-bad');
+  else if (rep < 75) document.body.classList.add('rep-low');
+}
 function stopMorse() {
   mPlaying = false; mTimers.forEach(clearTimeout); mTimers = new Array();
   if (mCtx) { try { mCtx.close(); } catch(e){} mCtx = null; }
@@ -176,6 +187,25 @@ function vhs(cb) {
   const o = document.getElementById('vhs'); o.style.display = 'block';
   setTimeout(() => { o.style.display = 'none'; if (cb) cb(); setTimeout(() => { vhsLock = false; }, 2500); }, 1100);
 }
+async function advanceLevel(isTimeout) {
+  const l = levels[st.currentLevel];
+  const curRep = st.reputation !== undefined ? st.reputation : 100;
+  const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25) : 0;
+  const nextRep = Math.max(0, curRep - pen);
+  if (st.currentLevel + 1 >= levels.length) {
+    await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: nextRep }) });
+  } else {
+    const nextIdx = st.currentLevel + 1;
+    const f = l.pauseHrs > 0 ? Date.now() + l.pauseHrs*3600000 : 0;
+    const startNext = f || Date.now();
+    const nextExp = levels[nextIdx].experts !== undefined ? levels[nextIdx].experts : true;
+    const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
+    if (levels[nextIdx].hint) hints.push({ level: nextIdx, text: levels[nextIdx].hint, showAt: startNext + (levels[nextIdx].hintSec || 3600)*1000, isSys: true });
+    lastLvl = nextIdx;
+    await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: nextIdx, freezeUntil: f, levelStartTime: startNext, expertsAllowed: nextExp, reputation: nextRep, adminHints: hints }) });
+  }
+  sync();
+}
 async function sync() {
   try {
     const r = await req(DB + "/gameState.json"), d = await r.json();
@@ -183,51 +213,45 @@ async function sync() {
       if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
       st = { ...st, ...d };
       if (!st.started) {
-        const now = Date.now();
-        st.started = true; st.levelStartTime = now;
-        const l0 = levels[st.currentLevel || 0];
-        const initHints = new Array();
+        const now = Date.now(); st.started = true; st.levelStartTime = now;
+        const l0 = levels[st.currentLevel || 0], initHints = new Array();
         if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintSec || 86400)*1000, isSys: true });
         st.adminHints = initHints;
         await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: now, adminHints: initHints }) });
       }
     } else {
-      const now = Date.now();
-      st.started = true; st.levelStartTime = now;
+      const now = Date.now(); st.started = true; st.levelStartTime = now;
       st.adminHints = new Array({ level: 0, text: levels[0].hint, showAt: now + levels[0].hintSec*1000, isSys: true });
       await req(DB + "/gameState.json", { method: 'PUT', body: JSON.stringify(st) });
     }
     const localOk = sessionStorage.getItem('l_auth') === '1' && sessionStorage.getItem('l_rst') === String(st.resetCount || 0);
     const expOk = st.expertsAllowed !== false || !st.primaryAgent || st.primaryAgent === myId;
-    if (localOk && !expOk) {
-      auth = false; sessionStorage.removeItem('l_auth');
-      document.getElementById('p-err').innerText = "ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН. АКТИВЕН ОДИНОЧНЫЙ РЕЖИМ.";
-    } else { auth = localOk; }
+    if (localOk && !expOk) { auth = false; sessionStorage.removeItem('l_auth'); document.getElementById('p-err').innerText = "ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН."; }
+    else { auth = localOk; }
     render();
   } catch(e){}
 }
 function render() {
-  if (st.isDead) {
-    stopMorse(); document.body.style.background = "#020000";
-    document.body.innerHTML = '<div style="color:#ff2a2a;padding:40px;"><h1>FATAL ERROR 0x000000F4</h1><p>SYSTEM DESTROYED.</p></div>';
-    return;
-  }
+  const rep = st.reputation !== undefined ? st.reputation : 100;
+  applyRepTheme(rep);
+  if (st.isDead) { stopMorse(); document.body.style.background = "#020000"; document.body.innerHTML = '<div style="color:#ff2a2a;padding:40px;"><h1>FATAL ERROR 0x000000F4</h1><p>SYSTEM DESTROYED.</p></div>'; return; }
   const badge = document.getElementById('exp-badge');
-  if (st.expertsAllowed !== false) { badge.className = 'exp-badge'; badge.innerText = 'ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП'; }
-  else { badge.className = 'exp-badge locked'; badge.innerText = 'ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН // ОДИНОЧНЫЙ ПРОТОКОЛ'; }
-
+  badge.className = st.expertsAllowed !== false ? 'exp-badge' : 'exp-badge locked';
+  badge.innerText = st.expertsAllowed !== false ? 'ЭКСПЕРТЫ РАЗРЕШЕНЫ // КОМАНДНЫЙ ДОСТУП' : 'ДОСТУП ЭКСПЕРТОВ ЗАПРЕЩЁН // ОДИНОЧНЫЙ ПРОТОКОЛ';
   document.getElementById('login-scr').style.display = auth ? 'none' : 'block';
   document.getElementById('game-wrap').style.display = auth ? 'block' : 'none';
   if (!auth) return;
 
+  document.getElementById('l-rep').innerText = rep + '%';
   const frozen = st.freezeUntil > Date.now();
+
   document.getElementById('top-bar').style.display = frozen ? 'none' : 'flex';
   document.getElementById('g-scr').style.display = frozen ? 'none' : 'block';
   document.getElementById('f-scr').style.display = frozen ? 'block' : 'none';
   if (frozen) { stopMorse(); lastLvl = st.currentLevel; return; }
 
   if (lastLvl !== st.currentLevel) {
-    stopMorse(); lastLvl = st.currentLevel;
+    stopMorse(); lastLvl = st.currentLevel; timeoutLock = false;
     const l = levels[st.currentLevel];
     document.getElementById('l-num').innerText = st.currentLevel + 1;
     document.getElementById('t-title').innerText = l.title;
@@ -237,7 +261,7 @@ function render() {
     const mb = document.getElementById('m-box'); mb.innerHTML = '';
     (l.media || new Array()).forEach(m => {
       if (m.type === 'morse') {
-        mb.innerHTML += '<div class="morse-box"><div class="morse-lbl"><span>ЧАСТОТА: 620 Hz // ПЕРЕХВАТ</span><span>МОРЗЕ [RU]</span></div><div class="morse-top"><div class="morse-lamp" id="m-lamp"></div><div class="morse-prog"><div class="morse-fill" id="m-fill"></div></div><button id="m-play">▶ ПРИНЯТЬ СИГНАЛ</button></div></div>';
+        mb.innerHTML += '<div class="morse-box"><div class="morse-lbl"><span>ЧАСТОТА: 620 Hz // ПЕРЕХВАТ</span><span>СИГНАЛ [RU]</span></div><div class="morse-top"><div class="morse-lamp" id="m-lamp"></div><div class="morse-prog"><div class="morse-fill" id="m-fill"></div></div><button id="m-play">▶ ПРИНЯТЬ СИГНАЛ</button></div></div>';
         setTimeout(() => { document.getElementById('m-play').onclick = () => playMorse(m.text); }, 10);
       }
       if (m.type === 'pigpen') mb.innerHTML += buildPigpen(m.text);
@@ -249,10 +273,8 @@ function render() {
   let h = '';
   if (Array.isArray(st.adminHints)) {
     st.adminHints.forEach(x => {
-
       if (x.level === st.currentLevel && (!x.showAt || Date.now() >= x.showAt)) {
-        const tag = x.isSys ? '⚡ [СИСТЕМА]: ' : '👁 [ОПЕРАТОР]: ';
-        h += '<div class="hint">' + tag + x.text + '</div>';
+        h += '<div class="hint">' + (x.isSys ? '⚡ [СИСТЕМА]: ' : '👁 [ОПЕРАТОР]: ') + x.text + '</div>';
       }
     });
   }
@@ -260,51 +282,32 @@ function render() {
 }
 document.getElementById('p-btn').onclick = async () => {
   if (document.getElementById('p-in').value.trim().toLowerCase() === (st.entryPassword || "LARGON").toLowerCase()) {
-    if (st.expertsAllowed === false && st.primaryAgent && st.primaryAgent !== myId) {
-      document.getElementById('p-err').innerText = "ОТКАЗАНО: ПРОТОКОЛ ЗАБЛОКИРОВАН ДЛЯ ЭКСПЕРТОВ.";
-      return;
-    }
-    if (!st.primaryAgent) {
-      st.primaryAgent = myId;
-      await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ primaryAgent: myId }) });
-    }
+    if (st.expertsAllowed === false && st.primaryAgent && st.primaryAgent !== myId) { document.getElementById('p-err').innerText = "ОТКАЗАНО: ПРОТОКОЛ ЗАБЛОКИРОВАН."; return; }
+    if (!st.primaryAgent) { st.primaryAgent = myId; await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ primaryAgent: myId }) }); }
     sessionStorage.setItem('l_auth', '1'); sessionStorage.setItem('l_rst', String(st.resetCount || 0));
     document.getElementById('p-err').innerText = ''; auth = true; lastLvl = -1; render();
   } else document.getElementById('p-err').innerText = "НЕВЕРНЫЙ КОД.";
 };
 document.getElementById('a-btn').onclick = async () => {
   const v = document.getElementById('a-in').value.trim(); if (!v) return;
-  const l = levels[st.currentLevel];
-  const ok = v.toLowerCase().replace(/\s+/g, '') === l.answer.trim().toLowerCase().replace(/\s+/g, '');
+  const l = levels[st.currentLevel], ok = v.toLowerCase().replace(/\s+/g, '') === l.answer.trim().toLowerCase().replace(/\s+/g, '');
   await req(DB + "/logs.json", { method: 'POST', body: JSON.stringify({ time: new Date().toLocaleTimeString(), level: st.currentLevel+1, text: v, correct: ok }) });
-  if (ok) {
-    document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = '';
-    vhs(async () => {
-      if (st.currentLevel + 1 >= levels.length) {
-        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) });
-      } else {
-        const nextIdx = st.currentLevel + 1;
-        const f = l.pauseHrs > 0 ? Date.now() + l.pauseHrs*3600000 : 0;
-        const startNext = f || Date.now();
-        const nextExp = levels[nextIdx].experts !== undefined ? levels[nextIdx].experts : true;
-        const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-        if (levels[nextIdx].hint) hints.push({ level: nextIdx, text: levels[nextIdx].hint, showAt: startNext + (levels[nextIdx].hintSec || 3600)*1000, isSys: true });
-        lastLvl = nextIdx;
-        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: nextIdx, freezeUntil: f, levelStartTime: startNext, expertsAllowed: nextExp, adminHints: hints }) });
-      }
-      sync();
-    });
-  } else document.getElementById('a-err').innerText = "ОШИБКА: НЕВЕРНЫЙ ОТВЕТ.";
+  if (ok) { document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = ''; vhs(() => advanceLevel(false)); }
+  else document.getElementById('a-err').innerText = "ОШИБКА: НЕВЕРНЫЙ ОТВЕТ.";
 };
 setInterval(() => {
   if (st.isDead || !auth) return;
   if (st.freezeUntil > Date.now()) { document.getElementById('f-cd').innerText = fmt((st.freezeUntil - Date.now())/1000); return; }
   const l = levels[st.currentLevel], el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000)) : 0;
-  document.getElementById('l-time').innerText = fmt(Math.max(0, (l.limitHrs * 3600) - el));
-  let nextH = null;
-  if (Array.isArray(st.adminHints)) {
-    st.adminHints.forEach(x => { if (x.level === st.currentLevel && x.showAt > Date.now() && (!nextH || x.showAt < nextH)) nextH = x.showAt; });
+  const left = Math.max(0, (l.limitHrs * 3600) - el);
+  document.getElementById('l-time').innerText = fmt(left);
+  if (st.started && left === 0 && !timeoutLock) {
+    timeoutLock = true; stopMorse();
+    const lag = document.getElementById('lag-scr'); lag.style.display = 'flex';
+    setTimeout(() => { lag.style.display = 'none'; advanceLevel(true); }, 2500);
   }
+  let nextH = null;
+  if (Array.isArray(st.adminHints)) st.adminHints.forEach(x => { if (x.level === st.currentLevel && x.showAt > Date.now() && (!nextH || x.showAt < nextH)) nextH = x.showAt; });
   document.getElementById('h-cd').innerText = nextH ? "через " + fmt((nextH - Date.now())/1000) : "по протоколу";
 }, 1000);
 setInterval(sync, 2000); sync();
