@@ -91,7 +91,8 @@ const MORSE = { 'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.',
 const RU_ABC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
 
 function buildPigpen(phrase) {
-  let out = '<div class="pigpen-box"><div class="morse-lbl"><span>ШИФР // МАСОНСКАЯ ПЕЧАТЬ</span><span>PIGPEN [RU]</span></div><div class="pigpen-row">';
+  let out = '<div class="pigpen-box"><div class="morse-lbl"><span>КРИПТОГРАММА // ПЕРЕХВАТ</span><span>ДОКУМЕНТ [RU]</span></div><div class="pigpen-row">';
+
   for (const ch of phrase.toUpperCase()) {
     if (ch === ' ') { out += '<div class="pigpen-space"></div>'; continue; }
     const idx = RU_ABC.indexOf(ch);
