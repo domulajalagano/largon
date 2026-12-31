@@ -110,9 +110,10 @@ async function load() {
       st = d.gameState;
       document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ СЛОМАН" : (st.currentLevel + 1);
       document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
-      const el = Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000));
+      const waiting = (st.started === false);
+      const el = waiting ? 0 : Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000));
       const left = Math.max(0, ((levelLimits[st.currentLevel] || 48) * 3600) - el);
-      document.getElementById('st-spent').innerText = fmt(el);
+      document.getElementById('st-spent').innerText = waiting ? "00:00:00 (ожидание первого входа)" : fmt(el);
       document.getElementById('st-left').innerText = fmt(left);
       document.getElementById('st-freeze').innerHTML = st.freezeUntil > Date.now() ? '<span style="color:#ff2a2a;">ОТКЛЮЧЕН до ' + new Date(st.freezeUntil).toLocaleString('ru-RU') + '</span>' : '<span style="color:#4caf50;">РАБОТАЕТ</span>';
 
@@ -137,7 +138,7 @@ async function delHint(idx) {
 }
 
 async function setFreeze(until) {
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now() }) });
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now(), started: true }) });
   load();
 }
 
@@ -164,7 +165,7 @@ document.getElementById('btn-skip').onclick = async () => {
   if (!confirm("Перевести на следующий уровень?")) return;
   const next = (st.currentLevel || 0) + 1;
   if (next >= 10) return document.getElementById('btn-kill').onclick();
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: next, levelStartTime: Date.now(), freezeUntil: 0 }) });
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: next, levelStartTime: Date.now(), freezeUntil: 0, started: true }) });
   load();
 };
 
@@ -174,10 +175,10 @@ document.getElementById('btn-pass').onclick = async () => {
 };
 
 document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true }) }); load(); } };
-document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0 }) }); load(); } };
+document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", adminHints: new Array() } }) });
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", adminHints: new Array() } }) });
   load();
 };
 </script>

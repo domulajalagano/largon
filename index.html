@@ -83,7 +83,7 @@ const levels = new Array(
 
 const MORSE = { 'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ъ':'--.--','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
 let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, adminHints: new Array() };
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, adminHints: new Array() };
 let auth = false, lastLvl = -1;
 
 function stopMorse() {
@@ -141,7 +141,13 @@ async function sync() {
     if (d) {
       if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
       st = { ...st, ...d };
+      if (!st.started) {
+        st.started = true;
+        st.levelStartTime = Date.now();
+        await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: st.levelStartTime }) });
+      }
     } else {
+      st.started = true; st.levelStartTime = Date.now();
       await req(DB + "/gameState.json", { method: 'PUT', body: JSON.stringify(st) });
     }
     auth = sessionStorage.getItem('l_auth') === '1' && sessionStorage.getItem('l_rst') === String(st.resetCount || 0);
@@ -186,7 +192,7 @@ function render() {
       if (m.type === 'file') mb.innerHTML += '<a class="file-btn" href="' + m.url + '" download>📎 ' + m.name + '</a>';
     });
   }
-  const l = levels[st.currentLevel], el = Math.floor((Date.now() - st.levelStartTime)/1000);
+  const l = levels[st.currentLevel], el = st.started ? Math.floor((Date.now() - st.levelStartTime)/1000) : 0;
   let h = el >= l.hintSec ? '<div class="hint">⚡ [СИСТЕМА]: ' + l.hint + '</div>' : '';
   if (Array.isArray(st.adminHints)) st.adminHints.forEach(x => { if (x.level === st.currentLevel && (!x.showAt || Date.now() >= x.showAt)) h += '<div class="hint">👁 [ОПЕРАТОР]: ' + x.text + '</div>'; });
   document.getElementById('h-list').innerHTML = h;
@@ -219,7 +225,7 @@ document.getElementById('a-btn').onclick = async () => {
 setInterval(() => {
   if (st.isDead || !auth) return;
   if (st.freezeUntil > Date.now()) { document.getElementById('f-cd').innerText = fmt((st.freezeUntil - Date.now())/1000); return; }
-  const l = levels[st.currentLevel], el = Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000));
+  const l = levels[st.currentLevel], el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000)) : 0;
   document.getElementById('l-time').innerText = fmt(Math.max(0, (l.limitHrs * 3600) - el));
   const rem = l.hintSec - el;
   document.getElementById('h-cd').innerText = rem > 0 ? "через " + fmt(rem) : "активна";
