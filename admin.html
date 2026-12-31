@@ -23,8 +23,8 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
 <body>
 
 <div id="auth-box" class="card" style="text-align: center; margin-top: 50px;">
-  <h2>ВХОД В ПУЛЬТ ОПЕРАТОРА</h2>
-  <input type="password" id="adm-pass" placeholder="Пароль админа (ADMIN99)">
+  <h2>ДОСТУП ОГРАНИЧЕН</h2>
+  <input type="password" id="adm-pass" placeholder="КОД ДОСТУПА...">
   <button id="adm-login-btn">ВОЙТИ</button>
 </div>
 
@@ -93,11 +93,11 @@ let st = {};
 
 function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
 function login() {
-  if (document.getElementById('adm-pass').value === "ADMIN99") {
+  if (document.getElementById('adm-pass').value.trim().toLowerCase() === "гром") {
     document.getElementById('auth-box').style.display = 'none';
     document.getElementById('panel').style.display = 'block';
     setInterval(load, 2000); load();
-  } else alert("Неверный пароль");
+  } else alert("Доступ запрещен");
 }
 document.getElementById('adm-login-btn').onclick = login;
 document.getElementById('adm-pass').onkeypress = e => { if (e.key === 'Enter') login(); };
@@ -177,7 +177,6 @@ document.getElementById('btn-kill').onclick = async () => { if (confirm("Сло�
 document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, levelStartTime: Date.now(), freezeUntil: 0 }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-
   await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", adminHints: new Array() } }) });
   load();
 };
