@@ -96,18 +96,22 @@ button:hover { background: var(--bright); }
 </div>
 <script>
 const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
+const YR = new Date().getFullYear();
+const janEnd = d => new Date(YR, 0, d, 23, 59, 59).getTime();
+const janStart = d => new Date(YR, 0, d, 0, 0, 0).getTime();
+
 const levels = new Array(
 
-  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", limitHrs: 72, hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", pauseHrs: 0, experts: true, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
-  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", limitHrs: 48, hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", pauseHrs: 48, experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
-  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", pauseHrs: 0, experts: true, media: new Array() },
-  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", pauseHrs: 0, experts: false, broken: true, media: new Array() },
-  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", pauseHrs: 0, experts: true, media: new Array() }
+  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", experts: true, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
+  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
+  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", hintSec: 43200, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
+  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", experts: false, broken: true, media: new Array() },
+  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", experts: true, media: new Array() }
 );
 
 const MORSE = { 'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ъ':'--.--','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
@@ -142,11 +146,18 @@ function buildPigpen(phrase) {
 }
 
 let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false, crashSoundPlayed = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: 25, adminHints: new Array() };
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: 25, day12End: 3, day3Start: 5, day3End: 6, adminHints: new Array() };
 let auth = false, lastLvl = -1;
 let myId = localStorage.getItem('largon_uid') || ('ag_' + Math.random().toString(36).substr(2, 9));
 localStorage.setItem('largon_uid', myId);
 
+function getLevelLeftSec(idx) {
+  const l = levels[idx];
+  if (idx === 0 || idx === 1) return Math.max(0, Math.floor((janEnd(st.day12End || 3) - Date.now()) / 1000));
+  if (idx === 2) return Math.max(0, Math.floor((janEnd(st.day3End || 6) - Date.now()) / 1000));
+  const el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000)) : 0;
+  return Math.max(0, ((l.limitHrs || 48) * 3600) - el);
+}
 function applyRepTheme(rep) {
   document.body.classList.remove('rep-low', 'rep-bad', 'rep-crit');
   if (rep >= 85) document.body.classList.add('rep-crit');
@@ -203,15 +214,18 @@ function vhs(cb) {
   setTimeout(() => { o.style.display = 'none'; if (cb) cb(); setTimeout(() => { vhsLock = false; }, 2500); }, 1100);
 }
 async function advanceLevel(isTimeout) {
-  const l = levels[st.currentLevel];
   const curRep = st.reputation !== undefined ? st.reputation : 0;
   const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25) : 0;
   const nextRep = Math.min(100, curRep + pen);
-  if (st.currentLevel + 1 >= levels.length || nextRep >= 100) {
+
+  let nextIdx = st.currentLevel + 1;
+  if (isTimeout && st.currentLevel === 0) nextIdx = 2;
+
+  if (nextIdx >= levels.length || nextRep >= 100) {
     await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: nextRep }) });
   } else {
-    const nextIdx = st.currentLevel + 1;
-    const f = l.pauseHrs > 0 ? Date.now() + l.pauseHrs*3600000 : 0;
+    const d3Open = janStart(st.day3Start || 5);
+    const f = (nextIdx === 2 && d3Open > Date.now()) ? d3Open : 0;
     const startNext = f || Date.now();
     const nextExp = levels[nextIdx].experts !== undefined ? levels[nextIdx].experts : true;
     const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
@@ -223,13 +237,13 @@ async function advanceLevel(isTimeout) {
 }
 async function sync() {
   try {
+
     const r = await req(DB + "/gameState.json"), d = await r.json();
     if (d) {
       if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
       st = { ...st, ...d };
       if (!st.started) {
         const now = Date.now(); st.started = true; st.levelStartTime = now;
-
         const l0 = levels[st.currentLevel || 0], initHints = new Array();
         if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintSec || 86400)*1000, isSys: true });
         st.adminHints = initHints;
@@ -326,8 +340,7 @@ document.getElementById('a-btn').onclick = async () => {
 setInterval(() => {
   if (st.isDead || !auth) return;
   if (st.freezeUntil > Date.now()) { document.getElementById('f-cd').innerText = fmt((st.freezeUntil - Date.now())/1000); return; }
-  const l = levels[st.currentLevel], el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime)/1000)) : 0;
-  const left = Math.max(0, (l.limitHrs * 3600) - el);
+  const left = getLevelLeftSec(st.currentLevel);
   document.getElementById('l-time').innerText = fmt(left);
   if (st.started && left === 0 && !timeoutLock) {
     timeoutLock = true; stopMorse();

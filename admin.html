@@ -36,10 +36,25 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
     <p>Текущий уровень: <strong id="st-lvl" style="color:#ffe699; font-size:1.2rem;">-</strong> / 10</p>
     <p>Шкала угрозы (0% ок -> 100% крах): <strong id="st-rep" style="color:#4caf50; font-size:1.2rem;">0%</strong></p>
     <p>Потрачено времени: <strong id="st-spent">-</strong></p>
-    <p>Осталось до конца лимита: <strong id="st-left" style="color:#ffe699;">-</strong></p>
+    <p>Осталось до конца этапа: <strong id="st-left" style="color:#ffe699;">-</strong></p>
     <p>Статус сервера: <strong id="st-freeze">АКТИВЕН</strong></p>
     <p>Доступ экспертов: <strong id="st-exp">РАЗРЕШЕНЫ</strong></p>
     <p>Пароль входа на сайт: <strong id="st-pass">LARGON</strong></p>
+  </div>
+
+  <div class="card">
+    <h2>КАЛЕНДАРНОЕ РАСПИСАНИЕ (ЧИСЛА ЯНВАРЯ)</h2>
+    <div class="row">
+      <span style="color:#aaa;">Уровни 1+2 до конца числа:</span>
+      <input type="number" id="d-12end" style="width: 70px;" min="1" max="31">
+      <span style="color:#aaa;">3-й ур. старт с числа:</span>
+      <input type="number" id="d-3start" style="width: 70px;" min="1" max="31">
+    </div>
+    <div class="row">
+      <span style="color:#aaa;">3-й ур. до конца числа:</span>
+      <input type="number" id="d-3end" style="width: 70px;" min="1" max="31">
+      <button id="btn-save-days">📅 СОХРАНИТЬ ДАТЫ</button>
+    </div>
   </div>
 
   <div class="card">
@@ -110,11 +125,14 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
 
 <script>
 const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = window["fe" + "tch"];
+const YR = new Date().getFullYear();
+const janEnd = d => new Date(YR, 0, d, 23, 59, 59).getTime();
+const janStart = d => new Date(YR, 0, d, 0, 0, 0).getTime();
 const levelLimits = new Array(72, 48, 48, 48, 48, 48, 48, 48, 24, 24);
 const sysHints = new Array(
   { sec: 86400, text: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем." },
   { sec: 43200, text: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»)." },
-  { sec: 3600, text: "Подсказка в разработке" },
+  { sec: 43200, text: "Подсказка в разработке" },
   { sec: 3600, text: "Подсказка в разработке" },
   { sec: 3600, text: "Подсказка в разработке" },
   { sec: 3600, text: "Подсказка в разработке" },
@@ -123,7 +141,7 @@ const sysHints = new Array(
   { sec: 1800, text: "Аварийный канал поврежден." },
   { sec: 1800, text: "Финальный протокол." }
 );
-let st = {}, penLoaded = false;
+let st = {}, cfgLoaded = false;
 
 function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
 function login() {
@@ -146,13 +164,23 @@ async function load() {
       const repEl = document.getElementById('st-rep');
       repEl.innerText = rep + "%";
       repEl.style.color = rep >= 85 ? "#ff2a2a" : (rep >= 60 ? "#ff8a65" : "#4caf50");
-      if (!penLoaded) { document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25; penLoaded = true; }
+      if (!cfgLoaded) {
+        document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25;
+        document.getElementById('d-12end').value = st.day12End || 3;
+        document.getElementById('d-3start').value = st.day3Start || 5;
+        document.getElementById('d-3end').value = st.day3End || 6;
+        cfgLoaded = true;
+      }
 
       document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ УНИЧТОЖЕН (Ур." + (st.currentLevel + 1) + ")" : (st.currentLevel + 1);
       document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
       const waiting = (st.started === false);
       const el = waiting ? 0 : Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000));
-      const left = Math.max(0, ((levelLimits[st.currentLevel] || 48) * 3600) - el);
+      let left = 0;
+      if (st.currentLevel === 0 || st.currentLevel === 1) left = Math.max(0, Math.floor((janEnd(st.day12End || 3) - Date.now()) / 1000));
+      else if (st.currentLevel === 2) left = Math.max(0, Math.floor((janEnd(st.day3End || 6) - Date.now()) / 1000));
+      else left = Math.max(0, ((levelLimits[st.currentLevel] || 48) * 3600) - el);
+
       document.getElementById('st-spent').innerText = waiting ? "00:00:00 (ожидание первого входа)" : fmt(el);
       document.getElementById('st-left').innerText = fmt(left);
       document.getElementById('st-freeze').innerHTML = st.freezeUntil > Date.now() ? '<span style="color:#ff2a2a;">ОТКЛЮЧЕН до ' + new Date(st.freezeUntil).toLocaleString('ru-RU') + '</span>' : '<span style="color:#4caf50;">РАБОТАЕТ</span>';
@@ -172,6 +200,17 @@ async function load() {
     logs.innerHTML = d.logs ? Object.values(d.logs).reverse().map(l => '<div class="log-item ' + (l.correct ? 'ok' : 'fail') + '"><span>[' + l.time + '] Ур.' + l.level + ' -> <strong>"' + l.text + '"</strong> (' + (l.correct ? 'ВЕРНО' : 'ОШИБКА') + ')</span></div>').join('') : "Пока нет попыток ввода.";
   } catch (e) {}
 }
+
+document.getElementById('btn-save-days').onclick = async () => {
+  const d12 = parseInt(document.getElementById('d-12end').value) || 3;
+  const d3s = parseInt(document.getElementById('d-3start').value) || 5;
+  const d3e = parseInt(document.getElementById('d-3end').value) || 6;
+  const upd = { day12End: d12, day3Start: d3s, day3End: d3e };
+  if (st.currentLevel === 2 && st.freezeUntil > 0) upd.freezeUntil = janStart(d3s) > Date.now() ? janStart(d3s) : 0;
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify(upd) });
+  alert("Даты января сохранены!");
+  load();
+};
 
 async function changeRep(sign) {
   const val = parseFloat(document.getElementById('rep-delta').value);
@@ -244,6 +283,7 @@ document.getElementById('btn-hint').onclick = async () => {
 };
 
 document.getElementById('btn-skip').onclick = async () => {
+
   if (!confirm("Перевести на следующий уровень?")) return;
   const next = (st.currentLevel || 0) + 1;
   if (next >= 10) return document.getElementById('btn-kill').onclick();
@@ -258,15 +298,12 @@ document.getElementById('btn-pass').onclick = async () => {
   if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); }
 };
 document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт (100% крах)?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: 100 }) }); load(); } };
-
-document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт (100% крах)?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: 100 }) }); load(); } };
 document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, reputation: 0, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
   if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, adminHints: new Array() } }) });
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, day12End: st.day12End || 3, day3Start: st.day3Start || 5, day3End: st.day3End || 6, adminHints: new Array() } }) });
   load();
 };
 </script>
 </body>
 </html>
-
