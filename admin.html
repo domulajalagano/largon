@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LARGON // ПУЛЬТ ОПЕРАТОРА</title>
 <style>
-body { background: #080808; color: #e0d8c8; font-family: monospace; padding: 20px; max-width: 800px; margin: 0 auto; }
+body { background: #080808; color: #e0d8c8; font-family: monospace; padding: 20px; max-width: 820px; margin: 0 auto; }
 h1, h2 { color: #ffe699; border-bottom: 1px solid #6e5525; padding-bottom: 8px; margin-bottom: 15px; }
 .card { background: #111; border: 1px solid #333; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 15px; }
@@ -14,7 +14,7 @@ button { background: #c5a059; color: #000; border: none; padding: 10px 15px; fon
 button:hover { background: #ffe699; }
 button.danger { background: #ff2a2a; color: #fff; }
 button.revive { background: #2e7d32; color: #fff; }
-input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10px; font-family: monospace; }
+input, select, textarea { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10px; font-family: monospace; }
 .log-item { padding: 6px; border-bottom: 1px solid #222; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ok { color: #4caf50; }
 .fail { color: #ff5252; }
@@ -43,17 +43,58 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   </div>
 
   <div class="card">
-    <h2>КАЛЕНДАРНОЕ РАСПИСАНИЕ (ЧИСЛА ЯНВАРЯ)</h2>
+    <h2>КОНСТРУКТОР УРОВНЕЙ И ТАЙМАУТОВ МЕЖДУ НИМИ</h2>
     <div class="row">
-      <span style="color:#aaa;">Уровни 1+2 до конца числа:</span>
-      <input type="number" id="d-12end" style="width: 70px;" min="1" max="31">
-      <span style="color:#aaa;">3-й ур. старт с числа:</span>
-      <input type="number" id="d-3start" style="width: 70px;" min="1" max="31">
+      <span style="color:#ffe699;">Выберите уровень:</span>
+      <select id="ed-lvl" style="flex:1; min-width:200px;">
+        <option value="0">Уровень 1 (Старт)</option>
+        <option value="1">Уровень 2 (Сразу после 1-го)</option>
+        <option value="2">Уровень 3</option>
+        <option value="3">Уровень 4</option>
+        <option value="4">Уровень 5</option>
+        <option value="5">Уровень 6</option>
+        <option value="6">Уровень 7</option>
+        <option value="7">Уровень 8</option>
+        <option value="8">Уровень 9 (Критический сбой)</option>
+        <option value="9">Уровень 10 (Финал)</option>
+      </select>
+    </div>
+    <div class="row"><input type="text" id="ed-title" placeholder="Заголовок уровня" style="flex:1;"></div>
+    <div class="row"><textarea id="ed-desc" rows="2" placeholder="Описание / Документ №..." style="flex:1;"></textarea></div>
+    <div class="row">
+      <input type="text" id="ed-ans" placeholder="Правильный ответ" style="flex:1;">
+      <select id="ed-exp">
+        <option value="1">Эксперты РАЗРЕШЕНЫ</option>
+        <option value="0">Эксперты ЗАПРЕЩЕНЫ</option>
+      </select>
     </div>
     <div class="row">
-      <span style="color:#aaa;">3-й ур. до конца числа:</span>
-      <input type="number" id="d-3end" style="width: 70px;" min="1" max="31">
-      <button id="btn-save-days">📅 СОХРАНИТЬ ДАТЫ</button>
+      <select id="ed-mtype">
+        <option value="none">Без шифра/медиа</option>
+        <option value="morse">Морзянка (введите фразу)</option>
+        <option value="pigpen">Шифр масонов (введите фразу)</option>
+        <option value="video">Видео (имя файла или ссылка)</option>
+        <option value="audio">Аудио (имя файла или ссылка)</option>
+        <option value="file">Файл (имя файла или ссылка)</option>
+      </select>
+      <input type="text" id="ed-mval" placeholder="Фраза для шифра или ссылка на файл" style="flex:1;">
+    </div>
+    <div class="row">
+      <input type="text" id="ed-hint" placeholder="Подсказка сыщика" style="flex:1;">
+      <input type="number" id="ed-hh" placeholder="Через ч." style="width:100px;" step="0.5">
+    </div>
+    <div class="row" style="border-top:1px solid #222; padding-top:10px;">
+      <span style="color:#aaa;">Конец ЭТОГО уровня (дата/час):</span>
+      <input type="datetime-local" id="ed-end" style="color-scheme:dark;">
+      <input type="number" id="ed-lim" placeholder="Или часов" style="width:110px;">
+    </div>
+    <div class="row">
+      <span style="color:#ffe699;">Тайм-аут ПОСЛЕ этого уровня до:</span>
+      <input type="datetime-local" id="ed-pause-dt" style="color-scheme:dark;">
+      <input type="number" id="ed-pause-hr" placeholder="Или часов" style="width:110px;">
+    </div>
+    <div class="row">
+      <button class="revive" id="btn-save-lvl" style="width:100%;">💾 СОХРАНИТЬ НАСТРОЙКИ ЭТОГО УРОВНЯ</button>
     </div>
   </div>
 
@@ -77,32 +118,20 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
   </div>
 
   <div class="card">
-    <h2>ТАЙМЕР ОТКЛЮЧЕНИЯ СЕРВЕРА (ПАУЗА)</h2>
+    <h2>РУЧНОЕ УПРАВЛЕНИЕ ПАУЗОЙ И ПОДСКАЗКАМИ</h2>
     <div class="row">
-      <input type="number" id="custom-hours" placeholder="Часов (напр. 48)" style="width: 180px;" step="0.1">
-      <button id="btn-hours">⏸ ВЫКЛЮЧИТЬ НА ЭТО ВРЕМЯ</button>
-    </div>
-    <div class="row">
+      <input type="number" id="custom-hours" placeholder="Часов паузы" style="width: 140px;" step="0.1">
+      <button id="btn-hours">⏸ ВЫКЛ. НА ЧАСЫ</button>
       <input type="datetime-local" id="exact-date" style="color-scheme: dark;">
-      <button id="btn-date">📅 ВКЛЮЧИТЬ В ЭТУ ДАТУ И ЧАС</button>
+      <button id="btn-date">📅 ВКЛ. В ДАТУ</button>
+      <button id="btn-unfreeze" style="background:#4caf50; color:#fff;">▶ ВКЛЮЧИТЬ СЕЙЧАС</button>
     </div>
-    <div class="row">
-      <button id="btn-unfreeze" style="background:#4caf50; color:#fff;">▶ ВКЛЮЧИТЬ СЕРВЕР ПРЯМО СЕЙЧАС</button>
+    <div class="row" style="border-top:1px solid #222; padding-top:10px;">
+      <input type="text" id="hint-text" placeholder="Срочная подсказка..." style="flex:1;">
+      <input type="number" id="hint-mins" placeholder="Мин (0=сразу)" style="width: 130px;">
+      <button id="btn-hint">ДОБАВИТЬ</button>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>УПРАВЛЕНИЕ ВСЕМИ ПОДСКАЗКАМИ</h2>
-    <div class="row">
-      <input type="text" id="hint-text" placeholder="Текст новой подсказки..." style="flex:1; min-width: 220px;">
-    </div>
-    <div class="row">
-      <input type="number" id="hint-mins" placeholder="Через мин (0 = сразу)" style="width: 190px;">
-      <span style="color:#777;">ИЛИ</span>
-      <input type="datetime-local" id="hint-date" style="color-scheme: dark;">
-      <button id="btn-hint">ДОБАВИТЬ ПОДСКАЗКУ</button>
-    </div>
-    <div id="hints-queue" style="margin-top: 10px; border-top: 1px solid #222; padding-top: 8px;"></div>
+    <div id="hints-queue" style="margin-top: 10px;"></div>
   </div>
 
   <div class="card">
@@ -111,15 +140,15 @@ input { background: #000; border: 1px solid #c5a059; color: #ffe699; padding: 10
       <button id="btn-exp">👥 ПЕРЕКЛЮЧИТЬ ЭКСПЕРТОВ</button>
       <button id="btn-skip">⏭ ПРОПУСТИТЬ УРОВЕНЬ</button>
       <button id="btn-pass">🔑 СМЕНИТЬ ПАРОЛЬ ВХОДА</button>
-      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (100% КРАХ)</button>
+      <button class="danger" id="btn-kill">💀 СЛОМАТЬ САЙТ (100%)</button>
       <button class="revive" id="btn-revive">⚡ ОЖИВИТЬ НА 10 УРОВЕНЬ</button>
-      <button class="danger" id="btn-reset">🔄 СБРОСИТЬ ВСЁ НА 1 УРОВЕНЬ</button>
+      <button class="danger" id="btn-reset">🔄 СБРОСИТЬ НА 1 УРОВЕНЬ</button>
     </div>
   </div>
 
   <div class="card">
     <h2>ЖИВАЯ ЛЕНТА ОТВЕТОВ ИГРОКОВ</h2>
-    <div id="logs-list" style="max-height: 300px; overflow-y: auto;">Загрузка...</div>
+    <div id="logs-list" style="max-height: 260px; overflow-y: auto;">Загрузка...</div>
   </div>
 </div>
 
@@ -128,27 +157,46 @@ const DB = "https://" + "largon-quest-default-rtdb" + ".firebaseio.com", req = w
 const YR = new Date().getFullYear();
 const janEnd = d => new Date(YR, 0, d, 23, 59, 59).getTime();
 const janStart = d => new Date(YR, 0, d, 0, 0, 0).getTime();
-const levelLimits = new Array(72, 48, 48, 48, 48, 48, 48, 48, 24, 24);
-const sysHints = new Array(
-  { sec: 86400, text: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем." },
-  { sec: 43200, text: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»)." },
-  { sec: 43200, text: "Подсказка в разработке" },
-  { sec: 3600, text: "Подсказка в разработке" },
-  { sec: 3600, text: "Подсказка в разработке" },
-  { sec: 3600, text: "Подсказка в разработке" },
-  { sec: 3600, text: "Подсказка в разработке" },
-  { sec: 3600, text: "Подсказка в разработке" },
-  { sec: 1800, text: "Аварийный канал поврежден." },
-  { sec: 1800, text: "Финальный протокол." }
+const baseLevels = new Array(
+  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", hintHrs: 24, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", experts: true, mediaType: "morse", mediaVal: "ПОЧТОВЫЙ ЯЩИК" },
+  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", hintHrs: 12, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", experts: true, mediaType: "pigpen", mediaVal: "КОНЕЦ НЕ СКОРО" },
+  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", hintHrs: 12, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintHrs: 0.5, hint: "Аварийный канал поврежден.", experts: false, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintHrs: 0.5, hint: "Финальный протокол.", experts: true, mediaType: "none", mediaVal: "" }
 );
 let st = {}, cfgLoaded = false;
 
+function getLvl(idx) { return { ...(baseLevels[idx] || baseLevels), ...((st.customLevels && st.customLevels[idx]) || {}) }; }
 function fmt(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s/3600)).padStart(2,'0') + ":" + String(Math.floor((s%3600)/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+function toLocalInput(ts) { if (!ts) return ""; const d = new Date(ts - new Date().getTimezoneOffset()*60000); return d.toISOString().slice(0, 16); }
+
+function fillEditor(idx) {
+  const l = getLvl(idx);
+  document.getElementById('ed-title').value = l.title || "";
+  document.getElementById('ed-desc').value = l.desc || "";
+  document.getElementById('ed-ans').value = l.answer || "";
+  document.getElementById('ed-exp').value = l.experts !== false ? "1" : "0";
+  document.getElementById('ed-mtype').value = l.mediaType || "none";
+  document.getElementById('ed-mval').value = l.mediaVal || "";
+  document.getElementById('ed-hint').value = l.hint || "";
+  document.getElementById('ed-hh').value = l.hintHrs || 12;
+  document.getElementById('ed-end').value = l.endDate || ((idx === 0 || idx === 1) ? toLocalInput(janEnd(3)) : (idx === 2 ? toLocalInput(janEnd(6)) : ""));
+  document.getElementById('ed-lim').value = l.limitHrs || 48;
+  document.getElementById('ed-pause-dt').value = l.pauseUntil || (idx === 1 ? toLocalInput(janStart(5)) : "");
+  document.getElementById('ed-pause-hr').value = l.pauseHrs || 0;
+}
+document.getElementById('ed-lvl').onchange = e => fillEditor(parseInt(e.target.value));
+
 function login() {
   if (document.getElementById('adm-pass').value.trim().toLowerCase() === "гром") {
     document.getElementById('auth-box').style.display = 'none';
     document.getElementById('panel').style.display = 'block';
-    setInterval(load, 2000); load();
+    setInterval(load, 2500); load();
   } else alert("Доступ запрещен");
 }
 document.getElementById('adm-login-btn').onclick = login;
@@ -166,20 +214,19 @@ async function load() {
       repEl.style.color = rep >= 85 ? "#ff2a2a" : (rep >= 60 ? "#ff8a65" : "#4caf50");
       if (!cfgLoaded) {
         document.getElementById('rep-pen').value = st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25;
-        document.getElementById('d-12end').value = st.day12End || 3;
-        document.getElementById('d-3start').value = st.day3Start || 5;
-        document.getElementById('d-3end').value = st.day3End || 6;
-        cfgLoaded = true;
+        fillEditor(0); cfgLoaded = true;
       }
 
       document.getElementById('st-lvl').innerText = st.isDead ? "САЙТ УНИЧТОЖЕН (Ур." + (st.currentLevel + 1) + ")" : (st.currentLevel + 1);
       document.getElementById('st-pass').innerText = st.entryPassword || "LARGON";
       const waiting = (st.started === false);
       const el = waiting ? 0 : Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000));
+      const curL = getLvl(st.currentLevel || 0);
       let left = 0;
-      if (st.currentLevel === 0 || st.currentLevel === 1) left = Math.max(0, Math.floor((janEnd(st.day12End || 3) - Date.now()) / 1000));
+      if (curL.endDate) left = Math.max(0, Math.floor((new Date(curL.endDate).getTime() - Date.now()) / 1000));
+      else if (st.currentLevel === 0 || st.currentLevel === 1) left = Math.max(0, Math.floor((janEnd(st.day12End || 3) - Date.now()) / 1000));
       else if (st.currentLevel === 2) left = Math.max(0, Math.floor((janEnd(st.day3End || 6) - Date.now()) / 1000));
-      else left = Math.max(0, ((levelLimits[st.currentLevel] || 48) * 3600) - el);
+      else left = Math.max(0, ((curL.limitHrs || 48) * 3600) - el);
 
       document.getElementById('st-spent').innerText = waiting ? "00:00:00 (ожидание первого входа)" : fmt(el);
       document.getElementById('st-left').innerText = fmt(left);
@@ -194,21 +241,32 @@ async function load() {
           const nowBtn = active ? '' : '<button style="padding:3px 7px;font-size:0.75rem;" onclick="pushHint(' + i + ')">⚡ СЕЙЧАС</button>';
           return '<div class="log-item"><span style="flex:1;">Ур.' + (h.level+1) + ' ' + timeLbl + ': ' + h.text + '</span><div style="display:flex;gap:4px;">' + nowBtn + '<button style="padding:3px 7px;" onclick="editHint(' + i + ')">✎</button><button class="danger" style="padding:3px 7px;" onclick="delHint(' + i + ')">X</button></div></div>';
         }).join('');
-      } else q.innerHTML = '<span style="color:#666;font-size:0.85rem;">Нет подсказок (появится при подключении игроков)</span>';
+      } else q.innerHTML = '<span style="color:#666;font-size:0.85rem;">Подсказки появятся при старте уровня</span>';
     }
     const logs = document.getElementById('logs-list');
     logs.innerHTML = d.logs ? Object.values(d.logs).reverse().map(l => '<div class="log-item ' + (l.correct ? 'ok' : 'fail') + '"><span>[' + l.time + '] Ур.' + l.level + ' -> <strong>"' + l.text + '"</strong> (' + (l.correct ? 'ВЕРНО' : 'ОШИБКА') + ')</span></div>').join('') : "Пока нет попыток ввода.";
   } catch (e) {}
 }
 
-document.getElementById('btn-save-days').onclick = async () => {
-  const d12 = parseInt(document.getElementById('d-12end').value) || 3;
-  const d3s = parseInt(document.getElementById('d-3start').value) || 5;
-  const d3e = parseInt(document.getElementById('d-3end').value) || 6;
-  const upd = { day12End: d12, day3Start: d3s, day3End: d3e };
-  if (st.currentLevel === 2 && st.freezeUntil > 0) upd.freezeUntil = janStart(d3s) > Date.now() ? janStart(d3s) : 0;
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify(upd) });
-  alert("Даты января сохранены!");
+document.getElementById('btn-save-lvl').onclick = async () => {
+  const idx = parseInt(document.getElementById('ed-lvl').value);
+  const cust = st.customLevels || {};
+  cust[idx] = {
+    title: document.getElementById('ed-title').value.trim(),
+    desc: document.getElementById('ed-desc').value.trim(),
+    answer: document.getElementById('ed-ans').value.trim(),
+    experts: document.getElementById('ed-exp').value === "1",
+    mediaType: document.getElementById('ed-mtype').value,
+    mediaVal: document.getElementById('ed-mval').value.trim(),
+    hint: document.getElementById('ed-hint').value.trim(),
+    hintHrs: parseFloat(document.getElementById('ed-hh').value) || 12,
+    endDate: document.getElementById('ed-end').value,
+    limitHrs: parseFloat(document.getElementById('ed-lim').value) || 48,
+    pauseUntil: document.getElementById('ed-pause-dt').value,
+    pauseHrs: parseFloat(document.getElementById('ed-pause-hr').value) || 0
+  };
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ customLevels: cust }) });
+  alert("Настройки Уровня " + (idx + 1) + " сохранены и сразу применены!");
   load();
 };
 
@@ -217,93 +275,64 @@ async function changeRep(sign) {
   if (isNaN(val) || val <= 0) return alert("Введите число процентов");
   const cur = st.reputation !== undefined ? st.reputation : 0;
   const next = Math.max(0, Math.min(100, cur + sign * val));
-  const dead = next >= 100 ? true : false;
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ reputation: next, isDead: dead }) });
-  document.getElementById('rep-delta').value = '';
-  load();
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ reputation: next, isDead: next >= 100 }) });
+  document.getElementById('rep-delta').value = ''; load();
 }
 document.getElementById('btn-rep-add').onclick = () => changeRep(1);
 document.getElementById('btn-rep-sub').onclick = () => changeRep(-1);
 document.getElementById('btn-rep-pen').onclick = async () => {
   const p = parseFloat(document.getElementById('rep-pen').value);
-  if (isNaN(p) || p < 0) return;
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ timeoutPenalty: p }) });
-  alert("Штраф за истечение времени сохранен: +" + p + "% к угрозе");
+  if (!isNaN(p) && p >= 0) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ timeoutPenalty: p }) }); alert("Штраф сохранен: +" + p + "%"); }
 };
 
 async function resumeWithRep(targetRep) {
-  const r = Math.max(0, Math.min(99, targetRep));
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, reputation: r, freezeUntil: 0 }) });
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, reputation: Math.max(0, Math.min(99, targetRep)), freezeUntil: 0 }) });
   load();
 }
-document.getElementById('btn-resume-custom').onclick = () => {
-  const v = parseFloat(document.getElementById('resume-rep').value);
-  if (isNaN(v) || v < 0 || v >= 100) return alert("Введите число от 0 до 99");
-  resumeWithRep(v);
-};
+document.getElementById('btn-resume-custom').onclick = () => { const v = parseFloat(document.getElementById('resume-rep').value); if (!isNaN(v) && v >= 0 && v < 100) resumeWithRep(v); };
 document.getElementById('btn-resume-zero').onclick = () => resumeWithRep(0);
 
-async function pushHint(idx) {
-  const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-  if (hints[idx]) hints[idx].showAt = Date.now() - 1000;
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
-  load();
-}
-async function editHint(idx) {
-  const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-  if (!hints[idx]) return;
-  const newTxt = prompt("Изменить текст подсказки:", hints[idx].text);
-  if (newTxt !== null && newTxt.trim()) { hints[idx].text = newTxt.trim(); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) }); load(); }
-}
-async function delHint(idx) {
-  const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-  hints.splice(idx, 1);
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
-  load();
-}
-async function setFreeze(until) {
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now(), started: true }) });
-  load();
-}
+async function pushHint(idx) { const h = Array.isArray(st.adminHints) ? st.adminHints : new Array(); if (h[idx]) h[idx].showAt = Date.now() - 1000; await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: h }) }); load(); }
+async function editHint(idx) { const h = Array.isArray(st.adminHints) ? st.adminHints : new Array(); if (!h[idx]) return; const t = prompt("Текст:", h[idx].text); if (t) { h[idx].text = t.trim(); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: h }) }); load(); } }
+async function delHint(idx) { const h = Array.isArray(st.adminHints) ? st.adminHints : new Array(); h.splice(idx, 1); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: h }) }); load(); }
+async function setFreeze(until) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ freezeUntil: until, levelStartTime: until > 0 ? until : Date.now(), started: true }) }); load(); }
 
-document.getElementById('btn-exp').onclick = async () => { const nextVal = !(st.expertsAllowed !== false); await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ expertsAllowed: nextVal }) }); load(); };
+document.getElementById('btn-exp').onclick = async () => { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ expertsAllowed: !(st.expertsAllowed !== false) }) }); load(); };
 document.getElementById('btn-hours').onclick = () => { const h = parseFloat(document.getElementById('custom-hours').value); if (h > 0) setFreeze(Date.now() + h * 3600000); };
 document.getElementById('btn-date').onclick = () => { const v = document.getElementById('exact-date').value; if (v && new Date(v).getTime() > Date.now()) setFreeze(new Date(v).getTime()); };
 document.getElementById('btn-unfreeze').onclick = () => setFreeze(0);
-
 document.getElementById('btn-hint').onclick = async () => {
   const txt = document.getElementById('hint-text').value.trim(); if (!txt) return;
-  const mins = parseFloat(document.getElementById('hint-mins').value), dtVal = document.getElementById('hint-date').value;
-  let showAt = dtVal ? new Date(dtVal).getTime() : (mins > 0 ? Date.now() + mins * 60000 : 0);
+  const mins = parseFloat(document.getElementById('hint-mins').value);
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-  hints.push({ level: st.currentLevel || 0, text: txt, showAt: showAt });
+  hints.push({ level: st.currentLevel || 0, text: txt, showAt: mins > 0 ? Date.now() + mins * 60000 : 0 });
   await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ adminHints: hints }) });
-  document.getElementById('hint-text').value = ''; document.getElementById('hint-mins').value = ''; document.getElementById('hint-date').value = '';
-  load();
+  document.getElementById('hint-text').value = ''; document.getElementById('hint-mins').value = ''; load();
 };
-
 document.getElementById('btn-skip').onclick = async () => {
-
   if (!confirm("Перевести на следующий уровень?")) return;
-  const next = (st.currentLevel || 0) + 1;
+  const cur = st.currentLevel || 0, next = cur + 1;
   if (next >= 10) return document.getElementById('btn-kill').onclick();
+  const curL = getLvl(cur), nextL = getLvl(next);
+  let f = 0;
+  if (curL.pauseUntil) { const t = new Date(curL.pauseUntil).getTime(); if (t > Date.now()) f = t; }
+  else if (curL.pauseHrs > 0) f = Date.now() + curL.pauseHrs * 3600000;
+  else if (cur === 1) { const d3 = janStart(st.day3Start || 5); if (d3 > Date.now()) f = d3; }
+  const startNext = f || Date.now();
   const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-  if (sysHints[next]) hints.push({ level: next, text: sysHints[next].text, showAt: Date.now() + sysHints[next].sec*1000, isSys: true });
-  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: next, levelStartTime: Date.now(), freezeUntil: 0, started: true, adminHints: hints }) });
+  if (nextL.hint) hints.push({ level: next, text: nextL.hint, showAt: startNext + (nextL.hintHrs || 12)*3600000, isSys: true });
+  await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: next, levelStartTime: startNext, freezeUntil: f, started: true, expertsAllowed: nextL.experts !== false, adminHints: hints }) });
   load();
 };
-
-document.getElementById('btn-pass').onclick = async () => {
-  const p = prompt("Новый пароль входа:", st.entryPassword || "LARGON");
-  if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); }
-};
+document.getElementById('btn-pass').onclick = async () => { const p = prompt("Новый пароль входа:", st.entryPassword || "LARGON"); if (p) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ entryPassword: p.trim() }) }); load(); } };
 document.getElementById('btn-kill').onclick = async () => { if (confirm("Сломать сайт (100% крах)?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: 100 }) }); load(); } };
 document.getElementById('btn-revive').onclick = async () => { if (confirm("Оживить на 10 уровень?")) { await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: false, currentLevel: 9, reputation: 0, levelStartTime: Date.now(), freezeUntil: 0, started: true }) }); load(); } };
 document.getElementById('btn-reset').onclick = async () => {
-  if (!confirm("Сбросить всё на 1 уровень?")) return;
-  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, day12End: st.day12End || 3, day3Start: st.day3Start || 5, day3End: st.day3End || 6, adminHints: new Array() } }) });
+  if (!confirm("Сбросить прогресс на 1 уровень? (Настройки уровней сохранятся)")) return;
+  await req(DB + "/.json", { method: 'PUT', body: JSON.stringify({ gameState: { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, resetCount: (st.resetCount || 0) + 1, entryPassword: st.entryPassword || "LARGON", expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25, customLevels: st.customLevels || {}, adminHints: new Array() } }) });
   load();
 };
 </script>
 </body>
 </html>
+

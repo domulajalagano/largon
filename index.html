@@ -100,18 +100,18 @@ const YR = new Date().getFullYear();
 const janEnd = d => new Date(YR, 0, d, 23, 59, 59).getTime();
 const janStart = d => new Date(YR, 0, d, 0, 0, 0).getTime();
 
-const levels = new Array(
+const baseLevels = new Array(
 
-  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", hintSec: 86400, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", experts: true, media: new Array({ type: 'morse', text: 'ПОЧТОВЫЙ ЯЩИК' }) },
-  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", hintSec: 43200, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", experts: true, media: new Array({ type: 'pigpen', text: 'КОНЕЦ НЕ СКОРО' }) },
-  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", hintSec: 43200, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintSec: 3600, hint: "Подсказка в разработке", experts: true, media: new Array() },
-  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintSec: 1800, hint: "Аварийный канал поврежден.", experts: false, broken: true, media: new Array() },
-  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintSec: 1800, hint: "Финальный протокол.", experts: true, media: new Array() }
+  { title: "ПРОТОКОЛ СКРЫТОГО НАБЛЮДЕНИЯ", desc: "ДОКУМЕНТ № 3", answer: "почтовый ящик", hintHrs: 24, hint: "ДОНЕСЕНИЕ СЫЩИКА: Сигнал указывает на стандартный тайник для бумажной корреспонденции, конвертов и писем.", experts: true, mediaType: "morse", mediaVal: "ПОЧТОВЫЙ ЯЩИК" },
+  { title: "МАТЕРИАЛЫ ПЕРВИЧНОЙ ПРОВЕРКИ", desc: "ДОКУМЕНТ № 4", answer: "конец не скоро", hintHrs: 12, hint: "ДОНЕСЕНИЕ СЫЩИКА: Шифр масонов («крестики-нолики»).", experts: true, mediaType: "pigpen", mediaVal: "КОНЕЦ НЕ СКОРО" },
+  { title: "ПРОТОКОЛ 03", desc: "Ожидание загрузки данных...", answer: "333", hintHrs: 12, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 04", desc: "Ожидание загрузки данных...", answer: "444", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 05", desc: "Ожидание загрузки данных...", answer: "555", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 06", desc: "Ожидание загрузки данных...", answer: "666", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 07", desc: "Ожидание загрузки данных...", answer: "777", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 08", desc: "Ожидание загрузки данных...", answer: "888", limitHrs: 48, hintHrs: 1, hint: "Подсказка в разработке", experts: true, mediaType: "none", mediaVal: "" },
+  { title: "ERR_0x999 // КРИТИЧЕСКИЙ СБОЙ", desc: "Нарушена целостность ядра! Введите код аварийного перезапуска.", answer: "999", limitHrs: 24, hintHrs: 0.5, hint: "Аварийный канал поврежден.", experts: false, broken: true, mediaType: "none", mediaVal: "" },
+  { title: "ПРОТОКОЛ 10: ФИНАЛ", desc: "Система временно восстановлена. Введите последний ключ.", answer: "000", limitHrs: 24, hintHrs: 0.5, hint: "Финальный протокол.", experts: true, mediaType: "none", mediaVal: "" }
 );
 
 const MORSE = { 'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ъ':'--.--','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
@@ -146,17 +146,30 @@ function buildPigpen(phrase) {
 }
 
 let mCtx = null, mTimers = new Array(), mPlaying = false, vhsLock = false, timeoutLock = false, crashSoundPlayed = false;
-let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: 25, day12End: 3, day3Start: 5, day3End: 6, adminHints: new Array() };
-let auth = false, lastLvl = -1;
+let st = { currentLevel: 0, levelStartTime: Date.now(), started: false, freezeUntil: 0, isDead: false, entryPassword: "LARGON", resetCount: 0, expertsAllowed: true, primaryAgent: "", reputation: 0, timeoutPenalty: 25, day12End: 3, day3Start: 5, day3End: 6, customLevels: {}, adminHints: new Array() };
+let auth = false, lastLvl = -1, lastRenderHash = "";
 let myId = localStorage.getItem('largon_uid') || ('ag_' + Math.random().toString(36).substr(2, 9));
 localStorage.setItem('largon_uid', myId);
 
+function getLvl(idx) {
+  const base = baseLevels[idx] || baseLevels;
+  const cust = (st.customLevels && st.customLevels[idx]) ? st.customLevels[idx] : {};
+  return { ...base, ...cust };
+}
 function getLevelLeftSec(idx) {
-  const l = levels[idx];
+  const l = getLvl(idx);
+  if (l.endDate) return Math.max(0, Math.floor((new Date(l.endDate).getTime() - Date.now()) / 1000));
   if (idx === 0 || idx === 1) return Math.max(0, Math.floor((janEnd(st.day12End || 3) - Date.now()) / 1000));
   if (idx === 2) return Math.max(0, Math.floor((janEnd(st.day3End || 6) - Date.now()) / 1000));
   const el = st.started ? Math.max(0, Math.floor((Date.now() - st.levelStartTime) / 1000)) : 0;
   return Math.max(0, ((l.limitHrs || 48) * 3600) - el);
+}
+function getPauseAfter(idx) {
+  const l = getLvl(idx);
+  if (l.pauseUntil) { const t = new Date(l.pauseUntil).getTime(); return t > Date.now() ? t : 0; }
+  if (l.pauseHrs > 0) return Date.now() + l.pauseHrs * 3600000;
+  if (idx === 1) { const d3 = janStart(st.day3Start || 5); return d3 > Date.now() ? d3 : 0; }
+  return 0;
 }
 function applyRepTheme(rep) {
   document.body.classList.remove('rep-low', 'rep-bad', 'rep-crit');
@@ -214,22 +227,24 @@ function vhs(cb) {
   setTimeout(() => { o.style.display = 'none'; if (cb) cb(); setTimeout(() => { vhsLock = false; }, 2500); }, 1100);
 }
 async function advanceLevel(isTimeout) {
+  const curIdx = st.currentLevel;
   const curRep = st.reputation !== undefined ? st.reputation : 0;
   const pen = isTimeout ? (st.timeoutPenalty !== undefined ? st.timeoutPenalty : 25) : 0;
   const nextRep = Math.min(100, curRep + pen);
 
-  let nextIdx = st.currentLevel + 1;
-  if (isTimeout && st.currentLevel === 0) nextIdx = 2;
+  let nextIdx = curIdx + 1;
+  let f = getPauseAfter(curIdx);
+  if (isTimeout && curIdx === 0) { nextIdx = 2; f = getPauseAfter(1); }
 
-  if (nextIdx >= levels.length || nextRep >= 100) {
+  if (nextIdx >= baseLevels.length || nextRep >= 100) {
     await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ isDead: true, reputation: nextRep }) });
   } else {
-    const d3Open = janStart(st.day3Start || 5);
-    const f = (nextIdx === 2 && d3Open > Date.now()) ? d3Open : 0;
+
+    const nl = getLvl(nextIdx);
     const startNext = f || Date.now();
-    const nextExp = levels[nextIdx].experts !== undefined ? levels[nextIdx].experts : true;
+    const nextExp = nl.experts !== undefined ? nl.experts : true;
     const hints = Array.isArray(st.adminHints) ? st.adminHints : new Array();
-    if (levels[nextIdx].hint) hints.push({ level: nextIdx, text: levels[nextIdx].hint, showAt: startNext + (levels[nextIdx].hintSec || 3600)*1000, isSys: true });
+    if (nl.hint) hints.push({ level: nextIdx, text: nl.hint, showAt: startNext + (nl.hintHrs || 1)*3600000, isSys: true });
     lastLvl = nextIdx;
     await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ currentLevel: nextIdx, freezeUntil: f, levelStartTime: startNext, expertsAllowed: nextExp, reputation: nextRep, adminHints: hints }) });
   }
@@ -237,15 +252,14 @@ async function advanceLevel(isTimeout) {
 }
 async function sync() {
   try {
-
     const r = await req(DB + "/gameState.json"), d = await r.json();
     if (d) {
       if (lastLvl !== -1 && d.currentLevel > lastLvl && !d.isDead) { lastLvl = d.currentLevel; vhs(); }
       st = { ...st, ...d };
       if (!st.started) {
         const now = Date.now(); st.started = true; st.levelStartTime = now;
-        const l0 = levels[st.currentLevel || 0], initHints = new Array();
-        if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintSec || 86400)*1000, isSys: true });
+        const l0 = getLvl(st.currentLevel || 0), initHints = new Array();
+        if (l0 && l0.hint) initHints.push({ level: st.currentLevel || 0, text: l0.hint, showAt: now + (l0.hintHrs || 24)*3600000, isSys: true });
         st.adminHints = initHints;
         await req(DB + "/gameState.json", { method: 'PATCH', body: JSON.stringify({ started: true, levelStartTime: now, adminHints: initHints }) });
       }
@@ -255,7 +269,8 @@ async function sync() {
       }
     } else {
       const now = Date.now(); st.started = true; st.levelStartTime = now;
-      st.adminHints = new Array({ level: 0, text: levels[0].hint, showAt: now + levels[0].hintSec*1000, isSys: true });
+      const l0 = getLvl(0);
+      st.adminHints = new Array({ level: 0, text: l0.hint, showAt: now + (l0.hintHrs || 24)*3600000, isSys: true });
       await req(DB + "/gameState.json", { method: 'PUT', body: JSON.stringify(st) });
     }
     const localOk = sessionStorage.getItem('l_auth') === '1' && sessionStorage.getItem('l_rst') === String(st.resetCount || 0);
@@ -292,25 +307,24 @@ function render() {
   document.getElementById('f-scr').style.display = frozen ? 'block' : 'none';
   if (frozen) { stopMorse(); lastLvl = st.currentLevel; return; }
 
-  if (lastLvl !== st.currentLevel) {
-    stopMorse(); lastLvl = st.currentLevel; timeoutLock = false;
-    const l = levels[st.currentLevel];
+  const l = getLvl(st.currentLevel);
+  const curHash = st.currentLevel + "|" + l.title + "|" + l.desc + "|" + l.mediaType + "|" + l.mediaVal;
+  if (lastLvl !== st.currentLevel || lastRenderHash !== curHash) {
+    stopMorse(); lastLvl = st.currentLevel; lastRenderHash = curHash; timeoutLock = false;
     document.getElementById('l-num').innerText = st.currentLevel + 1;
     document.getElementById('t-title').innerText = l.title;
     document.getElementById('t-desc').innerText = l.desc;
     document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = '';
     document.getElementById('box').className = l.broken ? 'box broken' : 'box';
     const mb = document.getElementById('m-box'); mb.innerHTML = '';
-    (l.media || new Array()).forEach(m => {
-      if (m.type === 'morse') {
-        mb.innerHTML += '<div class="morse-box"><div class="morse-lbl"><span>ЧАСТОТА: 620 Hz // ПЕРЕХВАТ</span><span>СИГНАЛ [RU]</span></div><div class="morse-top"><div class="morse-lamp" id="m-lamp"></div><div class="morse-prog"><div class="morse-fill" id="m-fill"></div></div><button id="m-play">▶ ПРИНЯТЬ СИГНАЛ</button></div></div>';
-        setTimeout(() => { document.getElementById('m-play').onclick = () => playMorse(m.text); }, 10);
-      }
-      if (m.type === 'pigpen') mb.innerHTML += buildPigpen(m.text);
-      if (m.type === 'video') mb.innerHTML += '<video controls src="' + m.url + '"></video>';
-      if (m.type === 'audio') mb.innerHTML += '<audio controls src="' + m.url + '"></audio>';
-      if (m.type === 'file') mb.innerHTML += '<a class="file-btn" href="' + m.url + '" download>📎 ' + m.name + '</a>';
-    });
+    if (l.mediaType === 'morse' && l.mediaVal) {
+      mb.innerHTML += '<div class="morse-box"><div class="morse-lbl"><span>ЧАСТОТА: 620 Hz // ПЕРЕХВАТ</span><span>СИГНАЛ [RU]</span></div><div class="morse-top"><div class="morse-lamp" id="m-lamp"></div><div class="morse-prog"><div class="morse-fill" id="m-fill"></div></div><button id="m-play">▶ ПРИНЯТЬ СИГНАЛ</button></div></div>';
+      setTimeout(() => { document.getElementById('m-play').onclick = () => playMorse(l.mediaVal); }, 10);
+    }
+    if (l.mediaType === 'pigpen' && l.mediaVal) mb.innerHTML += buildPigpen(l.mediaVal);
+    if (l.mediaType === 'video' && l.mediaVal) mb.innerHTML += '<video controls src="' + l.mediaVal + '"></video>';
+    if (l.mediaType === 'audio' && l.mediaVal) mb.innerHTML += '<audio controls src="' + l.mediaVal + '"></audio>';
+    if (l.mediaType === 'file' && l.mediaVal) mb.innerHTML += '<a class="file-btn" href="' + l.mediaVal + '" download>📎 СКАЧАТЬ ДОКУМЕНТ</a>';
   }
   let h = '';
   if (Array.isArray(st.adminHints)) {
@@ -332,7 +346,7 @@ document.getElementById('p-btn').onclick = async () => {
 };
 document.getElementById('a-btn').onclick = async () => {
   const v = document.getElementById('a-in').value.trim(); if (!v) return;
-  const l = levels[st.currentLevel], ok = v.toLowerCase().replace(/\s+/g, '') === l.answer.trim().toLowerCase().replace(/\s+/g, '');
+  const l = getLvl(st.currentLevel), ok = v.toLowerCase().replace(/\s+/g, '') === (l.answer || "").trim().toLowerCase().replace(/\s+/g, '');
   await req(DB + "/logs.json", { method: 'POST', body: JSON.stringify({ time: new Date().toLocaleTimeString(), level: st.currentLevel+1, text: v, correct: ok }) });
   if (ok) { document.getElementById('a-err').innerText = ''; document.getElementById('a-in').value = ''; vhs(() => advanceLevel(false)); }
   else document.getElementById('a-err').innerText = "ОШИБКА: НЕВЕРНЫЙ ОТВЕТ.";
